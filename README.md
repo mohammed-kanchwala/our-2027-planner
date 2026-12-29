@@ -2,6 +2,8 @@
 
 A planner for tasks, notes, goals, habits, money and a journal. It comes in six styles, has a Together section for joint goals, runs in the browser, works offline, and syncs to a private GitHub repository.
 
+Open it at https://our-2027-planner.netlify.app. It starts empty, and what you write stays on your device unless you turn on sync.
+
 No personal data belongs in this repository. Your planner lives on your devices and in a separate private repository.
 
 ## Run it
