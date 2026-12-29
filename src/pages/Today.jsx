@@ -1,0 +1,139 @@
+import { useState } from "react";
+import { tasks, json, sections, setSections, setJson, list } from "../store.js";
+import { section, withSection, isTask } from "../lib/markdown.mjs";
+import { addDays, addMonths, daysBetween, daysInMonth, fmt, isIso, pad, weekday, isoWeek, monday } from "../lib/dates.mjs";
+import { due, streak } from "../lib/habits.mjs";
+import { gbp, latest } from "../lib/money.mjs";
+import { Icon, Line, Mark, Ring, Writing, buzz } from "../bits.jsx";
+import { look } from "../looks/index.js";
+import { NewTask, Task } from "../tasklist.jsx";
+import { gymHabit } from "../lib/gym.mjs";
+import { GymToday } from "./Gym.jsx";
+
+export const DAILY = ["Focus", "Journal", "Wins", "Learnings"];
+export const useDay = (iso) => {
+  const path = `daily/${iso}.md`;
+  const s = sections(path);
+  return [(id) => section(s, id), (id, v) => setSections(path, withSection(sections(path), id, v, DAILY))];
+};
+export function stamp(h, iso) {
+  setJson("habits", (d) => {
+    const day = (d.log[iso] ??= {});
+    if (day[h.id]) { delete day[h.id]; if (!Object.keys(day).length) delete d.log[iso]; } else day[h.id] = 1;
+    return d;
+  });
+}
+const tilt = (s) => ([...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 25) - 12;
+
+export function Stamp({ h, iso, on, small }) {
+  const [hit, setHit] = useState(false);
+  const Art = look().StampArt;
+  return (
+    <button type="button" className={`stamp ${h.area} ${on ? "on" : ""} ${hit ? "hit" : ""} ${small ? "small" : ""}`} aria-pressed={!!on} aria-label={h.name} style={{ "--tilt": `${tilt(h.id + iso)}deg` }}
+      data-h={h.id} onClick={(e) => { if (!on) buzz([12, 30, 6]); look().cheer?.(on ? "unstamp" : "stamp", e.currentTarget, h); setHit(!on); stamp(h, iso); }}>
+      <span>{Art ? <Art h={h} on={!!on} small={small} /> : <Mark name={h.mark} />}</span>
+    </button>
+  );
+}
+
+function countdown(iso) {
+  if (iso < "2027-01-01") { const n = daysBetween(iso, "2027-01-01"); return n === 1 ? "2027 starts tomorrow" : `${n} days until 2027`; }
+  if (iso > "2027-12-31") return "2027 is done";
+  return `Day ${daysBetween("2027-01-01", iso) + 1} of 365`;
+}
+
+function Deadline({ go, today }) {
+  const c = json("money").cards.map((card) => ({ card, last: latest(card) }))
+    .filter(({ card, last }) => card.promoEnds >= today && daysBetween(today, card.promoEnds) <= 180 && last?.balance > 0)
+    .sort((a, b) => a.card.promoEnds.localeCompare(b.card.promoEnds))[0];
+  if (!c) return null;
+  return (
+    <button type="button" className="sticky" onClick={() => go("money")}>
+      <strong>{daysBetween(today, c.card.promoEnds)} days</strong>
+      <span>until 0% ends on {c.card.name}. {gbp(c.last.balance)} at last count.</span>
+    </button>
+  );
+}
+
+export function TodayLeft({ arg, go, today }) {
+  const day = isIso(arg) ? arg : today;
+  const [get, set] = useDay(day);
+  const all = tasks().filter(isTask);
+  const late = day === today ? all.filter((t) => !t.done && t.due && t.due < today) : [];
+  const mine = all.filter((t) => t.due === day || (t.done && t.on === day && t.due !== day));
+  const h = json("habits");
+  const wanted = h.habits.filter((x) => !x.archived && due(x, day));
+  const full = wanted.length > 0 && wanted.every((x) => h.log[day]?.[x.id]);
+  return (
+    <>
+      {day !== today && <button type="button" className="ribbon" onClick={() => go("today")}>Back to today</button>}
+      <header className="date-head">
+        <div className="numeral"><span>{+day.slice(8)}</span><Ring on={full} /></div>
+        <div className="date-words">
+          <h1>{fmt(day, { weekday: "long" })}</h1>
+          <p>{fmt(day, { month: "long", year: "numeric" })}</p>
+          <p className="small">{countdown(day)}, week {isoWeek(day).week}</p>
+        </div>
+        <div className="flip">
+          <button type="button" aria-label="Previous day" onClick={() => go("today", addDays(day, -1) === today ? "" : addDays(day, -1))}><Icon name="left" /></button>
+          <button type="button" aria-label="Next day" onClick={() => go("today", addDays(day, 1) === today ? "" : addDays(day, 1))}><Icon name="right" /></button>
+        </div>
+      </header>
+      <Writing key={day} bare rows={1} label="Focus for the day" placeholder="If only one thing gets done, it’s…" value={get("Focus")} onChange={(v) => set("Focus", v.replace(/\n/g, " "))} />
+      {late.length > 0 && <><h2>Carried over</h2><ul className="list">{late.map((t) => <Task key={t.id} t={t} today={today} />)}</ul></>}
+      <h2>To do</h2>
+      <ul className="list">{mine.map((t) => <Task key={t.id} t={t} today={today} plain />)}</ul>
+      <NewTask due={day} placeholder={mine.length ? "Add a task" : "Nothing yet. Add a task"} />
+      <Deadline go={go} today={today} />
+    </>
+  );
+}
+
+function Month({ day, today, go }) {
+  const [ym, setYm] = useState(day.slice(0, 7));
+  const [seen, setSeen] = useState(day);
+  if (seen !== day) { setSeen(day); setYm(day.slice(0, 7)); }
+  const n = daysInMonth(ym);
+  const busy = new Set(tasks().filter((t) => isTask(t) && !t.done && t.due).map((t) => t.due));
+  const wrote = new Set(list("daily/").map((p) => p.slice(6, 16)));
+  return (
+    <div className="month">
+      <div className="month-head">
+        <button type="button" aria-label="Previous month" onClick={() => setYm(addMonths(ym, -1))}><Icon name="left" /></button>
+        <h2>{fmt(`${ym}-01`, { month: "long", year: "numeric" })}</h2>
+        <button type="button" aria-label="Next month" onClick={() => setYm(addMonths(ym, 1))}><Icon name="right" /></button>
+      </div>
+      <div className="days">
+        {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <span key={i} aria-hidden="true">{d}</span>)}
+        {Array.from({ length: n }, (_, i) => {
+          const iso = `${ym}-${pad(i + 1)}`;
+          return <button type="button" key={iso} style={i ? undefined : { gridColumnStart: weekday(iso) }} className={`${iso === today ? "now" : ""} ${wrote.has(iso) ? "wrote" : ""}`} aria-current={iso === day ? "date" : undefined}
+            aria-label={`${fmt(iso, { weekday: "long", day: "numeric", month: "long" })}${busy.has(iso) ? ", has tasks" : ""}`} onClick={() => go("today", iso === today ? "" : iso)}>{i + 1}{busy.has(iso) && <i />}</button>;
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function TodayRight({ arg, go, today }) {
+  const day = isIso(arg) ? arg : today;
+  const [get, set] = useDay(day);
+  const h = json("habits");
+  const wanted = h.habits.filter((x) => !x.archived && due(x, day));
+  const left = wanted.filter((x) => !h.log[day]?.[x.id]).length;
+  return (
+    <>
+      <h2>Habits{wanted.length > 0 && <small>{left ? `${left} to stamp` : "All stamped"}</small>}</h2>
+      {wanted.length ? (
+        <ul className="stamps">{wanted.map((x) => { const n = streak(x, h.log, day); return <li key={x.id}><Stamp key={day} h={x} iso={day} on={h.log[day]?.[x.id]} /><span>{x.name}</span><small>{n > 1 ? `${n} in a row` : ""}</small></li>; })}</ul>
+      ) : <p className="empty">{day < today || !h.habits.length ? "No habits set for this day." : "Rest day."} <button type="button" className="link" onClick={() => go("habits")}>Set up habits</button></p>}
+      <GymToday iso={day} today={today} go={go} due={wanted.some((x) => x === gymHabit(h.habits))} />
+      <Writing key={`j${day}`} label="Journal" rows={4} value={get("Journal")} onChange={(v) => set("Journal", v)} placeholder="How was it, really?" />
+      <div className="two">
+        <Writing key={`w${day}`} label="Wins" rows={3} value={get("Wins")} onChange={(v) => set("Wins", v)} placeholder="One per line" />
+        <Writing key={`l${day}`} label="Learnings" rows={3} value={get("Learnings")} onChange={(v) => set("Learnings", v)} placeholder="One per line" />
+      </div>
+      <Month day={day} today={today} go={go} />
+    </>
+  );
+}

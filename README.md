@@ -1,1 +1,50 @@
-# our-2027-planner
+# 2027 planner
+
+A planner for tasks, notes, goals, habits, money and a journal. It comes in six styles, has a Together section for joint goals, runs in the browser, works offline, and syncs to a private GitHub repository.
+
+No personal data belongs in this repository. Your planner lives on your devices and in a separate private repository.
+
+## Run it
+
+    npm install
+    npm run dev          # local development
+    npm test             # file formats, merging, sync, gym and payoff sums
+    npm run build        # dist/, for any static host
+    npm run build:single # dist-single/index.html, one file you can double-click
+
+## What it writes to your data repository
+
+| File | Holds |
+|---|---|
+| `tasks.md` | Checklist, one task a line |
+| `notes/*.md` | One note a file |
+| `daily/YYYY-MM-DD.md` | Focus, journal, wins and learnings |
+| `reviews/2027-W01.md`, `reviews/2027-01.md` | Weekly and monthly reviews |
+| `goals.json`, `habits.json`, `money.json` | Life goals and 2027 goals, habit stamps, balances, loans and limits |
+| `gym.json` | Workouts, cardio and the gym and home plans |
+
+`tasks.md`, `notes/` and `daily/` match the earlier Life OS app, so those files can be copied straight in.
+
+## Publishing
+
+Netlify watches `main`. Each push runs the tests, builds the site and publishes it. If a test or the build fails, the live site doesn't change. This repository is public because Netlify's free plan refused to build it while it was private.
+
+## Styles
+
+`paper`, `arcade`, `comic`, `fruit-stand`, `toy-synth` and `aquarium`. Each has its own page after a build, so `/comic` opens an empty planner in that style. The style is a setting on each device. Each lives in `src/looks/`.
+
+Set `SITE=https://your-address` when building to add preview pictures to shared links. The host needs to serve `/comic` from `comic.html`, as Netlify does.
+
+## Joint goals
+
+- Joint goals sync as one file, `together.json`, to a second private repository. Nothing else is ever sent there.
+- The token for it must open only that repository. The app checks, and refuses one that opens any other private repository.
+- An invite link contains that token, so treat it like a key. To cancel an invite, or to stop sharing, delete the token on GitHub.
+
+## How sync behaves
+
+- Changes save on the device first, then sync a few seconds later.
+- Edits from two devices are merged. Different changes are both kept. If both devices change the same single value, such as one balance, the device that syncs last wins.
+- An edit beats a deletion.
+- It checks on every sync that the repository is private, and stops if it isn't.
+- The token is stored in the browser. Use a fine-grained token limited to the data repository, with Contents set to Read and write.

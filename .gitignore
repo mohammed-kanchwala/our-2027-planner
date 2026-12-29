@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-single
+.DS_Store
+*.planner.json
+*.pdf
+.env*
+.netlify
+*.zip
+planner-2027.html
