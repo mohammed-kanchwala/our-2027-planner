@@ -49,7 +49,7 @@ function Plan({ c, today }) {
   const last = latest(c);
   const n = paymentsBefore(c, today);
   const min = c.loan ? slowest(last.balance) : Math.ceil(minimum(c, last.balance));
-  const top = Math.max(min + 10, Math.ceil((n ? last.balance / n : last.balance / 6) / 10) * 10);
+  const top = Math.max(min + 10, Math.ceil((n ? last.balance / n : last.balance / 6) / 10) * 10, c.loan ? Math.ceil(c.plan ?? 0) : 0);
   const pay = Math.min(top, Math.max(min, c.plan ?? (c.loan ? 100 : min)));
   const [live, setLive] = useState(null);
   const p = live ?? pay;
