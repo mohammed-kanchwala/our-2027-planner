@@ -33,6 +33,8 @@ No personal data belongs in this repository. Your planner lives on your devices 
 
 ## Publishing
 
+Cloudflare Pages can publish it too: build command `npm test && npm run build`, output folder `dist`. `public/_headers` works on both.
+
 Netlify watches `main`. Each push runs the tests, builds the site and publishes it. If a test or the build fails, the live site doesn't change. This repository is public because Netlify's free plan refused to build it while it was private.
 
 ## Styles

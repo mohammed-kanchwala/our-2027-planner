@@ -2,7 +2,8 @@
 // full offline copy listed in the service worker.
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-const site = (process.env.SITE ?? "").replace(/\/$/, "");
+// Cloudflare gives each build's own address, https://<build>.<project>.pages.dev. Shared links use the project's.
+const site = (process.env.SITE ?? process.env.CF_PAGES_URL?.replace(/^(https:\/\/)[^.]+\.(?=[^.]+\.pages\.dev)/, "$1") ?? "").replace(/\/$/, "");
 const STYLES = { arcade: ["Arcade", "#8fd0ff"], comic: ["Comic book", "#ffd400"], "fruit-stand": ["Fruit stand", "#ff5a6e", "fruit"], "toy-synth": ["Toy synth", "#a392ea", "synth"], aquarium: ["Aquarium", "#7fdcdc"], paper: ["Paper binder", "#1d4538"] };
 const html = readFileSync("dist/index.html", "utf8");
 const page = (path, title, pic, extra = "") => html.replace(/<title>.*?<\/title>/, `<title>${title}</title>

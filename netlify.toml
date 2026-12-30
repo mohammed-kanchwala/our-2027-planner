@@ -4,14 +4,3 @@
   command = "npm test && SITE=https://our-2027-planner.netlify.app npm run build"
 [build.environment]
   NODE_VERSION = "22"
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "no-referrer"
-    X-Frame-Options = "DENY"
-    X-Robots-Tag = "noindex"
-[[headers]]
-  for = "/assets/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"

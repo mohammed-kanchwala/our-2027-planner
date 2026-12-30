@@ -11,8 +11,9 @@ self.addEventListener("fetch", (e) => {
   // Built files have their contents in their name, so a saved one is always right.
   if (url.pathname.includes("/assets/")) { e.respondWith(saved().then((r) => r ?? fetch(e.request))); return; }
   e.respondWith(
-    fetch(e.request).then((r) => {
-      if (r.ok && e.request.mode !== "navigate") { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then((c) => c.put(e.request, copy))); }
+    fetch(e.request).then(async (r) => {
+      if (!r.ok) return (await saved()) ?? r; // the site is down or paused: open the saved copy
+      if (e.request.mode !== "navigate") { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then((c) => c.put(e.request, copy))); }
       return r;
     }).catch(async () => (await saved()) ?? Response.error()),
   );
