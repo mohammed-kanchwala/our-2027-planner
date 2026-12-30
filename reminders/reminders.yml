@@ -1,0 +1,28 @@
+name: Reminders
+on:
+  schedule:
+    - cron: "23 7 * * *" # 7:23 in winter, 8:23 in summer. GitHub can start it late.
+    - cron: "23 9 * * *" # Only sends if the first one didn't run.
+  push:
+    branches: [main]
+    paths: [reminders.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - id: earlier
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow reminders.yml --event schedule --status success --created "$(date -u +%F)" --json databaseId --jq length || echo 0)
+          echo "sent=${n:-0}" >> "$GITHUB_OUTPUT"
+      - if: github.event_name != 'schedule' || steps.earlier.outputs.sent == '0'
+        working-directory: .github/reminders
+        run: npm ci --ignore-scripts --no-audit --no-fund && node send.mjs

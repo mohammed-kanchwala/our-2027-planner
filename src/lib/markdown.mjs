@@ -36,7 +36,7 @@ export function parseTasks(md = "") {
     const title = (due ? body.slice(0, due.index) : body).trim();
     const t = { id: meta.id ?? stable("t", title), title, done: m[1] !== " " };
     if (due) t.due = due[1];
-    for (const k of ["area", "goal", "step", "renew", "on", "eg"]) if (meta[k]) t[k] = meta[k];
+    for (const k of ["area", "goal", "step", "renew", "every", "on", "eg"]) if (meta[k]) t[k] = meta[k];
     return t;
   });
 }
@@ -46,7 +46,7 @@ export const cleanTitle = (s) => s.replace(/<!--|-->/g, "").replace(/\s+/g, " ")
 export function buildTasks(items) {
   return items.map((t) => {
     if (!isTask(t)) return t.line;
-    const meta = ["id", "area", "goal", "step", "renew", "on", "eg"].filter((k) => t[k]).map((k) => `${k}:${t[k]}`);
+    const meta = ["id", "area", "goal", "step", "renew", "every", "on", "eg"].filter((k) => t[k]).map((k) => `${k}:${t[k]}`);
     return `- [${t.done ? "x" : " "}] ${cleanTitle(t.title)}${t.due ? `  Due ${t.due}` : ""} <!-- ${meta.join(" ")} -->`;
   }).join("\n") + "\n";
 }

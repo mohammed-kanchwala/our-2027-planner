@@ -83,7 +83,7 @@ function parsed(path, fn, fallback) {
   cache.set(path, { text, value });
   return value;
 }
-const EMPTY = { goals: { goals: [] }, habits: { habits: [], log: {} }, money: { cards: [], pots: [] }, gym: { days: {} }, renewals: { items: [] }, documents: { items: [] }, files: { folders: [], files: [] }, together: { people: [], goals: [] } };
+const EMPTY = { goals: { goals: [] }, habits: { habits: [], log: {} }, money: { cards: [], pots: [] }, gym: { days: {} }, renewals: { items: [] }, documents: { items: [] }, files: { folders: [], files: [] }, reminders: { devices: [] }, together: { people: [], goals: [] } };
 export const tasks = () => parsed("tasks.md", parseTasks, [{ id: "head", line: "# Tasks" }]);
 export const json = (name) => parsed(`${name}.json`, (t) => ({ ...EMPTY[name], ...JSON.parse(t) }), EMPTY[name]);
 export const sections = (path) => parsed(path, parseSections, []);
@@ -218,7 +218,7 @@ export function meet(name) {
     setJson("together", (d) => { const p = d.people.find((x) => x.id === me.id); p ? (p.name = me.name) : d.people.push(me); return d; });
 }
 
-export const exportFile = () => JSON.stringify({ planner: 1, files: Object.fromEntries(Object.entries(files).filter(([, f]) => f.text !== null).map(([p, f]) => [p, f.text])) }, null, 1);
+export const exportFile = () => JSON.stringify({ planner: 1, files: Object.fromEntries(Object.entries(files).filter(([p, f]) => f.text !== null && p !== "reminders.json").map(([p, f]) => [p, f.text])) }, null, 1); // reminders.json only works for the devices in it
 export function importFile(text) {
   let data;
   try { data = JSON.parse(text); } catch { throw new Error("That isn’t a planner file. Choose one ending in .planner.json."); }

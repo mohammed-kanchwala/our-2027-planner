@@ -17,12 +17,14 @@ import { getSettings, load, setSettings } from "./store.js";
 import { useLook } from "./looks/index.js";
 import "./install.js";
 import App from "./App.jsx";
+import { refresh } from "./reminders.jsx";
 load().then(() => {
   // A shared style link, such as /comic, switches to that style once. The address then goes back to normal.
   const want = document.querySelector('meta[name="look"]')?.content;
   if (want) { setSettings({ style: want }); history.replaceState(null, "", `./${location.hash}`); }
   useLook(getSettings().style);
   createRoot(document.getElementById("root")).render(<App />);
+  refresh();
 });
 if ("serviceWorker" in navigator && location.protocol.startsWith("http") && import.meta.env.PROD && import.meta.env.MODE !== "single")
   navigator.serviceWorker.register("./sw.js").catch(() => {});

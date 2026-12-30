@@ -17,3 +17,13 @@ self.addEventListener("fetch", (e) => {
     }).catch(async () => (await saved()) ?? Response.error()),
   );
 });
+// Reminders arrive from the workflow in the private planner repository, encrypted for this device.
+self.addEventListener("push", (e) => {
+  let m = {};
+  try { m = e.data.json(); } catch { /* show the plain message */ }
+  e.waitUntil(self.registration.showNotification(m.title ?? "Something is due", { body: m.body ?? "Open your planner to see what.", tag: m.tag, icon: "./icon-192.png" }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((all) => (all[0] ? all[0].focus() : self.clients.openWindow("./"))));
+});
