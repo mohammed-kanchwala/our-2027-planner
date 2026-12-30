@@ -1,6 +1,6 @@
 # 2027 planner
 
-A planner for tasks, notes, goals, habits, money and a journal. It comes in six styles, has a Together section for joint goals, runs in the browser, works offline, and syncs to a private GitHub repository.
+A planner for tasks, notes, goals, habits, money, renewals, documents and a journal. It comes in six styles, has a Together section for joint goals, runs in the browser, works offline, and syncs to a private GitHub repository.
 
 Open it at https://our-2027-planner.netlify.app. It starts empty, and what you write stays on your device unless you turn on sync.
 
@@ -10,7 +10,7 @@ No personal data belongs in this repository. Your planner lives on your devices 
 
     npm install
     npm run dev          # local development
-    npm test             # file formats, merging, sync, gym and payoff sums
+    npm test             # file formats, merging, sync, gym, renewals and payoff sums
     npm run build        # dist/, for any static host
     npm run build:single # dist-single/index.html, one file you can double-click
 
@@ -24,6 +24,8 @@ No personal data belongs in this repository. Your planner lives on your devices 
 | `reviews/2027-W01.md`, `reviews/2027-01.md` | Weekly and monthly reviews |
 | `goals.json`, `habits.json`, `money.json` | Life goals and 2027 goals, habit stamps, balances, loans and limits |
 | `gym.json` | Workouts, cardio and the gym and home plans |
+| `renewals.json` | What runs out, when, and how early to be reminded |
+| `documents.json` | A list of documents, each with a link to the file in Google Drive. Never the file, or its number |
 
 `tasks.md`, `notes/` and `daily/` match the earlier Life OS app, so those files can be copied straight in.
 

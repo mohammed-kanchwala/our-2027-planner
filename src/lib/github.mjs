@@ -1,6 +1,6 @@
 import { mergeFile } from "./merge.mjs";
 
-export const MANAGED = /^(tasks\.md|goals\.json|habits\.json|money\.json|gym\.json|(daily|notes|reviews)\/.+\.md)$/;
+export const MANAGED = /^(tasks\.md|goals\.json|habits\.json|money\.json|gym\.json|renewals\.json|documents\.json|(daily|notes|reviews)\/.+\.md)$/;
 
 /** Joint goals live in a repository of their own. Neither sync can read the other's files. */
 export const TOGETHER = /^together\.json$/;
@@ -79,7 +79,7 @@ export async function syncOnce(config, files, { fetchFn = (...a) => fetch(...a),
   for (let attempt = 0; attempt < 6; attempt++) {
     const ref = await api("GET", `/git/ref/heads/${branch}`, { allow: [404, 409] });
     if (ref.status) {
-      await api("PUT", "/contents/README.md", { allow: [409, 422], body: { message: "Start planner", content: btoa(managed === TOGETHER ? "# Our 2027 goals\n\nJoint goals only. Written by the planner app.\n" : "# My 2027 planner\n\nNotes, tasks, goals, habits and money. Written by the planner app.\n") } });
+      await api("PUT", "/contents/README.md", { allow: [409, 422], body: { message: "Start planner", content: btoa(managed === TOGETHER ? "# Our 2027 goals\n\nJoint goals only. Written by the planner app.\n" : "# My 2027 planner\n\nNotes, tasks, goals, habits, money and renewals. Written by the planner app.\n") } });
       continue;
     }
     const head = ref.object.sha;

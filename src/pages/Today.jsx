@@ -4,6 +4,7 @@ import { section, withSection, isTask } from "../lib/markdown.mjs";
 import { addDays, addMonths, daysBetween, daysInMonth, fmt, isIso, pad, weekday, isoWeek, monday } from "../lib/dates.mjs";
 import { due, streak } from "../lib/habits.mjs";
 import { gbp, latest } from "../lib/money.mjs";
+import { away, pressing, show, state } from "../lib/renewals.mjs";
 import { Icon, Line, Mark, Ring, Writing, buzz } from "../bits.jsx";
 import { look } from "../looks/index.js";
 import { NewTask, Task } from "../tasklist.jsx";
@@ -55,6 +56,18 @@ function Deadline({ go, today }) {
   );
 }
 
+function Pressing({ go, today }) {
+  const [r, ...more] = pressing(json("renewals").items, tasks(), today);
+  if (!r) return null;
+  const past = state(r, today) === "past";
+  return (
+    <button type="button" className="sticky" onClick={() => go("renewals", r.id)}>
+      <strong>{past ? "Ran out" : away(r.ends, today)}</strong>
+      <span>{r.title}{r.who ? `, ${r.who}` : ""}. {past ? "It ran out" : "Runs out"} {r.ends.length === 7 ? "in" : "on"} {show(r.ends)}.{more.length > 0 && ` ${more.length} more to look at.`}</span>
+    </button>
+  );
+}
+
 export function TodayLeft({ arg, go, today }) {
   const day = isIso(arg) ? arg : today;
   const [get, set] = useDay(day);
@@ -84,6 +97,7 @@ export function TodayLeft({ arg, go, today }) {
       <h2>To do</h2>
       <ul className="list">{mine.map((t) => <Task key={t.id} t={t} today={today} plain />)}</ul>
       <NewTask due={day} placeholder={mine.length ? "Add a task" : "Nothing yet. Add a task"} />
+      <Pressing go={go} today={today} />
       <Deadline go={go} today={today} />
     </>
   );
