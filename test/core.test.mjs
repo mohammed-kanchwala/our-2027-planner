@@ -174,6 +174,7 @@ test("a month is checked against its limits", () => {
   assert.equal(c.spent, 150);
   assert.equal(c.limit, 160);
   assert.deepEqual(c.outside.map((r) => r.k), ["trips"]);
+  assert.equal(monthCheck({ ...spending, limits: { "2027-01": { food: 200 } } }, { food: 100 }, "2027-01").limit, 200);
   assert.deepEqual(monthCheck(undefined, {}, "2027-01"), { rows: [], spent: 0, limit: 0, outside: [] });
 });
 

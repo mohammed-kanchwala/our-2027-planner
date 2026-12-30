@@ -32,6 +32,7 @@ export function paymentsBefore(card, today = isoDay()) {
 
 /** One month's spending next to its limits. Anything without a limit is listed separately and never counts as over. */
 export function monthCheck(spending, budgets = {}, ym) {
+  budgets = spending?.limits?.[ym] ?? budgets; // a checked month keeps the limits it had
   const got = spending?.months?.[ym] ?? {};
   const all = Object.keys(spending?.labels ?? {}).map((k) => ({ k, spent: got[k] ?? 0, limit: budgets[k] }));
   const rows = all.filter((r) => r.limit != null).map((r) => ({ ...r, left: r.limit - r.spent })).sort((a, b) => b.limit - a.limit);

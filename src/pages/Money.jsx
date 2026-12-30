@@ -125,16 +125,24 @@ function Check({ m, months }) {
   const c = monthCheck(m.spending, m.budgets, at);
   const left = c.limit - c.spent;
   const max = Math.max(...c.rows.map((x) => Math.max(x.spent, x.limit)), 1);
+  const year = months.map((x) => ({ ym: x, ...monthCheck(m.spending, m.budgets, x) }));
+  const sum = (k) => year.reduce((n, x) => n + x[k], 0);
+  const saved = (n) => (Math.round(n) < 0 ? <b className="over">{gbp(-n)} over</b> : gbp(n));
   const gap = (n) => (Math.round(n) < 0 ? <b className="over">{gbp(-n)} over</b> : `${gbp(n)} left`);
   return (
     <>
       <h2>{month(at, { month: "long" })}’s money check<small>{gbp(c.spent)} of {gbp(c.limit)}</small></h2>
       {months.length > 1 && <div className="chips" role="group" aria-label="Month">{months.map((x) => <button type="button" key={x} className="chip" aria-pressed={x === at} onClick={() => pick(x)}>{month(x, { month: "short" })}</button>)}</div>}
-      <p>{Math.round(left) < 0 ? <><b>{gbp(-left)} over</b> your limits this month.</> : <><b>{gbp(left)} under</b> your limits this month.</>}</p>
+      <p>{Math.round(left) < 0 ? <><b>{gbp(-left)} over</b> your limits this month.</> : <><b>{gbp(left)} saved</b> from your limits this month.</>}</p>
       <table className="spend"><thead><tr><th>Where it went</th><th>Spent</th><th>Limit</th></tr></thead><tbody>
         {c.rows.map((x) => <tr key={x.k}><td>{m.spending.labels[x.k]}<span className="track"><i style={{ width: `${(Math.max(0, x.spent) / max) * 100}%` }} /><b style={{ left: `${(x.limit / max) * 100}%` }} /></span></td><td>{gbp(x.spent)}</td><td>{gbp(x.limit)}<span className="small gap-word">{gap(x.left)}</span></td></tr>)}
       </tbody></table>
       {c.outside.length > 0 && <p className="small">Outside the limits: {c.outside.map((x) => `${m.spending.labels[x.k]} ${gbp(x.spent)}`).join(", ")}.</p>}
+      <h2>Your year so far</h2>
+      <table className="spend year"><thead><tr><th>Month</th><th>Limit</th><th>Spent</th><th>Saved</th></tr></thead><tbody>
+        {year.map((x) => <tr key={x.ym}><td>{month(x.ym, { month: "long" })}</td><td>{gbp(x.limit)}</td><td>{gbp(x.spent)}</td><td>{saved(x.limit - x.spent)}</td></tr>)}
+        {year.length > 1 && <tr><td><b>Total</b></td><td>{gbp(sum("limit"))}</td><td>{gbp(sum("spent"))}</td><td>{saved(sum("limit") - sum("spent"))}</td></tr>}
+      </tbody></table>
     </>
   );
 }

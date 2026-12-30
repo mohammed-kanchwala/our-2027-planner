@@ -93,4 +93,4 @@
 [data-style="paper"] .runs { padding: 0 0 0 16px; line-height: 32px; } [data-style="paper"] .runs .pen { line-height: 38px; height: 32px; } [data-style="paper"] :is(.facts, .far, .ahead, .btns) { background: var(--paper); } [data-style="paper"] .far { padding: 0; margin-bottom: 8px; } [data-style="paper"] :is(.facts, .far) { box-shadow: 48px 0 0 var(--paper); } [data-style="paper"] .t-documents.tab { font-size: 14px; padding: 0 0 0 11px; } [data-style="paper"] .t-documents.tab[aria-current] { font-size: 15px; padding-left: 14px; }
 [data-style="arcade"] :is(.runs b, .ahead-row span, .ahead-row small, .facts > * > span) { font-size: 20px; } [data-style="arcade"] :is(.facts, .when) :is(input, select) { font-size: 20px; }
 :root:not([data-style="paper"]) .page .gap { margin-top: 12px; } /* paper keeps to its lines */
-.spend .gap-word { display: block; white-space: nowrap; line-height: 18px; } .gap-word .over { color: var(--late, #b3261e); }
+.spend .gap-word { display: block; white-space: nowrap; line-height: 18px; } .spend .over { color: var(--late, #b3261e); white-space: nowrap; }
