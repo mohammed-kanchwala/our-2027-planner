@@ -20,6 +20,7 @@ No personal data belongs in this repository. Your planner lives on your devices 
 |---|---|
 | `tasks.md` | Checklist, one task a line |
 | `notes/*.md` | One note a file |
+| `files/notes/` | Photos and files attached to notes, up to 10 MB each. Photos are made smaller first |
 | `daily/YYYY-MM-DD.md` | Focus, journal, wins and learnings |
 | `reviews/2027-W01.md`, `reviews/2027-01.md` | Weekly and monthly reviews |
 | `goals.json`, `habits.json`, `money.json` | Life goals and 2027 goals, habit stamps, balances, loans, limits and the purchases you add |

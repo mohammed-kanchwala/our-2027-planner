@@ -37,7 +37,7 @@ export function blobSha(text) {
 }
 
 function client({ token, repo }, fetchFn) {
-  return async (method, path, { body, raw, allow = [] } = {}) => {
+  return async (method, path, { body, raw, bytes, allow = [] } = {}) => {
     let res;
     try {
       res = await fetchFn(`https://api.github.com/repos/${repo}${path}`, {
@@ -45,7 +45,7 @@ function client({ token, repo }, fetchFn) {
         cache: "no-store",
         headers: {
           Authorization: `Bearer ${token}`,
-          Accept: raw ? "application/vnd.github.raw+json" : "application/vnd.github+json",
+          Accept: raw || bytes ? "application/vnd.github.raw+json" : "application/vnd.github+json",
           "X-GitHub-Api-Version": "2022-11-28",
           ...(body && { "Content-Type": "application/json" }),
         },
@@ -59,7 +59,7 @@ function client({ token, repo }, fetchFn) {
     if (res.status === 403) throw new SyncError("access", "This token can’t write to the repository. Give it Contents: Read and write.");
     if (res.status === 404) throw new SyncError("missing", "GitHub can’t show this token that repository. Check that the name is exact, and that the token’s Repository access includes it.");
     if (!res.ok) throw new SyncError("github", `GitHub returned an error (${res.status}). Sync will try again.`);
-    return raw ? res.text() : res.json();
+    return bytes ? res.arrayBuffer() : raw ? res.text() : res.json();
   };
 }
 
@@ -113,6 +113,38 @@ export async function syncOnce(config, files, { fetchFn = (...a) => fetch(...a),
     return { files: next, pushed: dirty.length };
   }
   throw new SyncError("busy", "Another device is syncing right now. This one will try again shortly.");
+}
+
+const inRepo = (path) => `/contents/${path.split("/").map(encodeURIComponent).join("/")}`;
+const real = (...a) => fetch(...a);
+/** Another device can commit in the same second, so a refused change is tried again. */
+async function insist(fn) {
+  for (let i = 0; i < 5; i++) { if ((await fn())?.status !== 409) return; await new Promise((r) => setTimeout(r, 200 * (i + 1) * (0.5 + Math.random()))); }
+  throw new SyncError("busy", "Another device is syncing right now. This one will try again shortly.");
+}
+/** Save one attached file. A path is never reused, so one that's already there was sent before. */
+export async function sendFile(config, path, content, fetchFn = real) {
+  const api = client(config, fetchFn);
+  const info = await api("GET", "");
+  if (!info.private) throw new SyncError("public", "That repository is public, so anyone could read it. Make it private, then sync again.");
+  await insist(async () => {
+    const r = await api("PUT", inRepo(path), { allow: [409, 422], body: { message: `Add a file from ${config.device || "planner"}`, content } });
+    // 422 can mean "already there" or "refused". Only the first counts as sent.
+    if (r.status === 422 && (await api("GET", inRepo(path), { allow: [404] })).status) throw new SyncError("github", "GitHub refused one of your files. It’s still saved on this device.");
+    return r;
+  });
+}
+export async function dropFile(config, path, fetchFn = real) {
+  const api = client(config, fetchFn);
+  await insist(async () => {
+    const f = await api("GET", inRepo(path), { allow: [404] });
+    return f.sha ? api("DELETE", inRepo(path), { allow: [404, 409], body: { message: `Remove a file from ${config.device || "planner"}`, sha: f.sha } }) : null;
+  });
+}
+/** The bytes of a file, or null when the repository doesn't have it. */
+export async function fetchFile(config, path, fetchFn = real) {
+  const r = await client(config, fetchFn)("GET", inRepo(path), { bytes: true, allow: [404] });
+  return r.status ? null : r;
 }
 
 /** Fold a finished sync into files that may have been edited while it ran. */

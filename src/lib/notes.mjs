@@ -89,7 +89,7 @@ export function inline(s) {
     if (!m) { out.push(plain(s)); break; }
     if (m.index) out.push(plain(s.slice(0, m.index)));
     if (m[1]) out.push({ type: "code", text: m[2] });
-    else if (m[4] !== undefined) out.push({ type: "link", href: m[4], kids: inline(m[3] || m[4]) });
+    else if (m[4] !== undefined) out.push({ type: "link", href: m[4], kids: inline(m[3] || m[4]), ...(m[0][0] === "!" && { image: true }) });
     else if (m[5]) out.push({ type: "link", href: m[5], kids: [m[5].replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")] });
     else if (m[6]) out.push({ type: "strong", kids: inline(m[6]) });
     else if (m[7]) out.push({ type: "s", kids: inline(m[7]) });

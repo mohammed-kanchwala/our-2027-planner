@@ -21,8 +21,9 @@ export const markNames = Object.keys(MARKS);
 export const Mark = ({ name }) => <svg className="mark" viewBox="0 0 24 24" aria-hidden="true"><path d={MARKS[name] ?? MARKS.star} /></svg>;
 
 const ICONS = {
+  photo: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 9.500a1 1 0 1 0 0-.01",
   today: "M5 6h14v14H5zM5 10h14M9 3v4M15 3v4", tasks: "M4 7l2 2 3-4M12 7h8M4 16l2 2 3-4M12 16h8",
-  goals: "M6 21V4M6 5h12l-3 4 3 4H6", pen: "M4 20l1-5L16 4l4 4L9 19zM14 6l4 4", habits: "M8 4h8v4l-2 4h-4L8 8zM5 16h14v4H5zM10 12v4M14 12v4", more: "M5 7h14M5 12h14M5 17h14",
+  goals: "M6 21V4M6 5h12l-3 4 3 4H6", pen: "M4 20l1-5L16 4l4 4L9 19zM14 6l4 4", habits: "M8 4h8v4l-2 4h-4L8 8zM5 16h14v4H5zM10 12v4M14 12v4", clip: "M19 11l-7.500 7.500a4.500 4.500 0 0 1-6.400-6.400l8-8a3 3 0 0 1 4.300 4.300l-8 8a1.500 1.500 0 0 1-2.200-2.200L14 7.500", more: "M5 7h14M5 12h14M5 17h14",
   together: "M8 11a3.500 3.500 0 1 0 0-.01M2.500 20c0-4 2.500-6 5.500-6s5.500 2 5.500 6M16 11a3 3 0 1 0 0-.01M15.500 14c3.500-.500 6 1.500 6 5", left: "M14 6l-6 6 6 6", right: "M10 6l6 6-6 6", x: "M6 6l12 12M18 6L6 18", plus: "M12 5v14M5 12h14", bin: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13",
 };
 export const Icon = ({ name }) => <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[name]} /></svg>;

@@ -1,7 +1,9 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { getSettings, list, read, write } from "../store.js";
 import { noteFile } from "../lib/markdown.mjs";
 import { blocks, check, gist, inline, join, relink, resolve, shelve, split } from "../lib/notes.mjs";
+import { Attach, Attached, FileLink, Picture, attach, dropAll, onlyHere } from "../attached.jsx";
+import { isImage } from "../lib/attach.mjs";
 import { Icon, Line, Tick, Writing, slip } from "../bits.jsx";
 
 const file = (t) => `notes/${t}.md`;
@@ -56,6 +58,9 @@ function Words({ text, name, go }) {
       const want = path.slice(6, -3);
       const to = read(path) !== null ? want : names().find((n) => split(n).title === split(want).title); // it may have moved since
       if (to) return <button type="button" className="link" key={i} onClick={() => go("notes", to)}>{kids}</button>;
+    } else if (path?.startsWith("files/")) {
+      const name = gist(k.kids.map((x) => (typeof x === "string" ? x : x.text ?? "")).join("")) || path.split("/").pop();
+      return k.image && isImage(path) ? <Picture key={`${i}-${path}`} path={path} name={name} /> : <FileLink key={i} path={path} name={path.startsWith("files/notes/") ? name : path.split("/").pop()}>{kids}</FileLink>;
     } else if (path && getSettings().repo) return <a key={i} href={`https://github.com/${getSettings().repo}/blob/HEAD/${path.split("/").map(encodeURIComponent).join("/")}`} target="_blank" rel="noreferrer">{kids}</a>;
     return <Fragment key={i}>{kids}</Fragment>;
   };
@@ -94,17 +99,21 @@ function Note({ arg, go, text }) {
   const folders = shelve(all).map((s) => s.folder).filter(Boolean);
   const put = (to) => { if (!to || to === arg) return; const f = free(to); write(file(f), relink(text, arg, f)); write(file(arg), null); go("notes", f); };
   const move = (f) => { setNaming(false); put(join(f, title)); };
-  const bin = () => { write(file(arg), null); go("notes"); slip("Note deleted", () => { write(file(arg), text); go("notes", arg); }); };
+  const bin = () => { const undo = dropAll(onlyHere(arg, text)); write(file(arg), null); go("notes"); slip("Note deleted", () => { undo(); write(file(arg), text); go("notes", arg); }); };
+  const area = useRef(null);
+  const at = () => area.current?.querySelector("textarea")?.selectionStart;
+  const paste = (e) => { const l = [...e.clipboardData.files]; if (l.length && !e.clipboardData.getData("text/plain")) { e.preventDefault(); attach(arg, l, at()); } };
   return (
     <>
       <Line className="note-title" value={title} label="Note title" onSave={(t) => { const n = noteFile(t); if (n && n !== title) put(join(folder, n)); }} />
       <div className="note-bar">
         <button type="button" className="text-btn to-list" onClick={() => go("notes")}><Icon name="left" />All notes</button>
         <button type="button" className="text-btn" aria-pressed={edit} onClick={() => setEdit(!edit)}><Icon name={edit ? "tasks" : "pen"} />{edit ? "Done" : "Edit"}</button>
+        <Attach note={arg} at={at} onAdded={() => setEdit(false)} />
         {naming ? <Line autoFocus clearOnSave label="New folder" placeholder="Name the folder" onSave={(t) => { const n = noteFile(t); if (n) move(n); }} />
           : <label>Folder<select value={folder} onChange={(e) => (e.target.value === "\n" ? setNaming(true) : move(e.target.value))}><option value="">None</option>{folders.map((f) => <option key={f}>{f}</option>)}<option value={"\n"}>New folder…</option></select></label>}
       </div>
-      {edit ? <Writing bare label="Note" rows={14} value={text} onChange={(v) => write(file(arg), v)} placeholder="Write anything" /> : <Read text={text} name={arg} go={go} onCheck={(line, on) => write(file(arg), check(text, line, on))} />}
+      {edit ? <div ref={area} onPaste={paste}><Writing bare label="Note" rows={14} value={text} onChange={(v) => write(file(arg), v)} placeholder="Write anything" /><Attached note={arg} text={text} /></div> : <Read text={text} name={arg} go={go} onCheck={(line, on) => write(file(arg), check(text, line, on))} />}
       <button type="button" className="text-btn" onClick={bin}><Icon name="bin" />Delete note</button>
     </>
   );

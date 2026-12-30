@@ -112,6 +112,7 @@ export function SyncRight() {
       <h2>Planner files</h2>
       <p>Opening a file replaces the pages it contains and leaves the rest alone.</p>
       <div className="btns"><button type="button" className="btn" onClick={save}>Save a backup</button><label className="btn">Open a planner file<input type="file" accept=".json,application/json" onChange={pick} /></label></div>
+      <p className="small">Files attached to notes aren’t in the backup. They stay on this device, and on GitHub once synced.</p>
       {error && <p className="error" role="alert">{error}</p>}
       <h2>Keyboard</h2>
       <table className="plain"><tbody>

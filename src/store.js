@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { syncOnce, applySync, reachesFurther, MANAGED, TOGETHER } from "./lib/github.mjs";
 import { parseTasks, buildTasks, parseSections, buildSections } from "./lib/markdown.mjs";
 import { buildJson } from "./lib/merge.mjs";
+import { fileUrl, filesWaiting, sendFiles, unsent } from "./files.js";
 
 // Every change is saved on this device first. GitHub is a second copy, brought together by syncOnce().
 let files = {};
@@ -100,7 +101,7 @@ export function setSettings(patch) { settings = { ...settings, ...patch }; persi
 const STOP = new Set(["token", "access", "missing", "public", "wide"]); // needs a person, so don't keep retrying
 
 /** One repository kept in step with the files it owns. `config` reads its settings, `save` changes them. */
-function channelTo({ managed, config, save, lock }) {
+function channelTo({ managed, config, save, lock, extra }) {
   let sync = { state: "off", message: "", at: null };
   let timer = 0;
   let running = false;
@@ -109,7 +110,7 @@ function channelTo({ managed, config, save, lock }) {
   const mine = () => Object.entries(files).filter(([p]) => managed.test(p));
   const self = {
     get: () => sync,
-    pending: () => mine().filter(([, f]) => f.text !== f.base).length,
+    pending: () => mine().filter(([, f]) => f.text !== f.base).length + (extra?.waiting() ?? 0),
     start() { if (config()?.repo) { sync = { state: "waiting", message: "", at: config().lastSync ?? null }; self.now(); } },
     later(ms = 3000) { if (config()?.repo && !STOP.has(sync.code)) { clearTimeout(timer); timer = setTimeout(self.now, ms); } },
     async now(force) {
@@ -128,6 +129,7 @@ function channelTo({ managed, config, save, lock }) {
           const before = files;
           files = applySync(files, snapshot, r.files);
           persist([...new Set([...Object.keys(before), ...Object.keys(files)])].filter((p) => before[p] !== files[p]));
+          await extra?.send(c);
         };
         await (navigator.locks ? navigator.locks.request(lock, run) : run()); // one tab at a time
         fails = 0;
@@ -157,16 +159,20 @@ function channelTo({ managed, config, save, lock }) {
       sync = { state: "off", message: "", at: null };
       persist(paths);
       save(null);
+      extra?.reset();
     },
   };
   return self;
 }
-const own = channelTo({ managed: MANAGED, lock: "planner-sync", config: () => settings, save: (p) => setSettings(p ?? { repo: null, token: null, lastSync: null }) });
+const own = channelTo({ managed: MANAGED, lock: "planner-sync", extra: { waiting: filesWaiting, send: sendFiles, reset: () => unsent().catch(() => {}) }, config: () => settings, save: (p) => setSettings(p ?? { repo: null, token: null, lastSync: null }) });
 const shared = channelTo({ managed: TOGETHER, lock: "together-sync", config: () => settings.together && { device: settings.me?.name, ...settings.together }, save: (p) => setSettings({ together: p && { ...settings.together, ...p } }) });
 const syncAll = () => { own.now(); shared.now(); };
 export const getSync = own.get;
 export const pending = own.pending;
 export const syncNow = own.now;
+/** Call after adding or removing a file: shows it as waiting, then sends it. */
+export const filesChanged = (ms = 500) => { emit(); own.later(ms); };
+export const urlFor = (path) => fileUrl(path, settings);
 export const disconnect = own.disconnect;
 export const getShared = shared.get;
 export const sharedPending = shared.pending;
