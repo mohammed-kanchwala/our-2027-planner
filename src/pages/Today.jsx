@@ -8,6 +8,7 @@ import { away, pressing, show, state } from "../lib/renewals.mjs";
 import { Icon, Line, Mark, Ring, Writing, buzz } from "../bits.jsx";
 import { look } from "../looks/index.js";
 import { NewTask, Task } from "../tasklist.jsx";
+import { Inbox } from "../inbox.jsx";
 import { gymHabit } from "../lib/gym.mjs";
 import { GymToday } from "./Gym.jsx";
 
@@ -97,6 +98,7 @@ export function TodayLeft({ arg, go, today }) {
       <h2>To do</h2>
       <ul className="list">{mine.map((t) => <Task key={t.id} t={t} today={today} plain />)}</ul>
       <NewTask due={day} placeholder={mine.length ? "Add a task" : "Nothing yet. Add a task"} />
+      {day === today && <Inbox />}
       <Pressing go={go} today={today} />
       <Deadline go={go} today={today} />
     </>

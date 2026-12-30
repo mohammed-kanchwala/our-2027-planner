@@ -99,3 +99,4 @@
 .where td { overflow-wrap: anywhere; } .where .gap-word { white-space: normal; }
 [data-style="paper"] .bought { padding: 0; line-height: 32px; } [data-style="paper"] .bought small { line-height: 32px; margin: -6px 0 6px; } @media (max-width: 899px) { [data-style="paper"] .buy .facts { box-shadow: 14px 0 0 var(--paper); } } [data-style="paper"] .buys { margin-top: 0; }
 [data-style="arcade"] .bought small { font-size: 19px; }
+.inbox li { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: start; } .inbox li .icon-btn { justify-self: end; } :root:not([data-style="paper"]) .inbox ul { display: grid; gap: 8px; margin: 12px 0 8px; }

@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { addDays, addMonths, isoWeek, monday, weekKey } from "../src/lib/dates.mjs";
 import { parseTasks, buildTasks, parseSections, buildSections, section } from "../src/lib/markdown.mjs";
 import { mergeText, mergeFile } from "../src/lib/merge.mjs";
-import { syncOnce, applySync, blobSha } from "../src/lib/github.mjs";
+import { MANAGED, syncOnce, applySync, blobSha } from "../src/lib/github.mjs";
 import { project, paymentsBefore, slowest, monthCheck, monthTotals, places, cashCheck, guessType } from "../src/lib/money.mjs";
 import { streak } from "../src/lib/habits.mjs";
 
@@ -225,4 +225,12 @@ test("life goals added on two devices are both kept, even if one has none yet", 
   const out = JSON.parse(mergeFile("goals.json", g(), g([{ id: "a", title: "A" }]), g([{ id: "b", title: "B" }])));
   assert.deepEqual(out.life.map((l) => l.id).sort(), ["a", "b"]);
   assert.equal(JSON.parse(mergeFile("goals.json", g(), g([{ id: "a", title: "A" }]), JSON.stringify({ goals: [{ id: "x" }] }))).life.length, 1);
+});
+
+test("clearing a note for Claude keeps one written meanwhile", () => {
+  assert.ok(MANAGED.test("inbox.json"));
+  const f = (...l) => JSON.stringify({ items: l.map((id) => ({ id, on: "2027-01-05", text: `Note ${id}` })) });
+  const ids = (s) => JSON.parse(s).items.map((x) => x.id);
+  assert.deepEqual(ids(mergeFile("inbox.json", f("a", "b"), f("a", "b", "c"), f())), ["c"]);
+  assert.deepEqual(ids(mergeFile("inbox.json", f("a"), f(), f("a", "c"))), ["c"]);
 });
