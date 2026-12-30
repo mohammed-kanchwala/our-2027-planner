@@ -22,7 +22,7 @@ No personal data belongs in this repository. Your planner lives on your devices 
 | `notes/*.md` | One note a file |
 | `daily/YYYY-MM-DD.md` | Focus, journal, wins and learnings |
 | `reviews/2027-W01.md`, `reviews/2027-01.md` | Weekly and monthly reviews |
-| `goals.json`, `habits.json`, `money.json` | Life goals and 2027 goals, habit stamps, balances, loans and limits |
+| `goals.json`, `habits.json`, `money.json` | Life goals and 2027 goals, habit stamps, balances, loans, limits and the purchases you add |
 | `gym.json` | Workouts, cardio and the gym and home plans |
 | `renewals.json` | What runs out, when, and how early to be reminded |
 | `documents.json` | A list of documents, each with a link to the file in Google Drive. Never the file, or its number |

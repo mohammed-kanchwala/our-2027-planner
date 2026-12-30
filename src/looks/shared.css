@@ -94,3 +94,8 @@
 [data-style="arcade"] :is(.runs b, .ahead-row span, .ahead-row small, .facts > * > span) { font-size: 20px; } [data-style="arcade"] :is(.facts, .when) :is(input, select) { font-size: 20px; }
 :root:not([data-style="paper"]) .page .gap { margin-top: 12px; } /* paper keeps to its lines */
 .spend .gap-word { display: block; white-space: nowrap; line-height: 18px; } .spend .over { color: var(--late, #b3261e); white-space: nowrap; }
+.buy { padding-bottom: 12px; } .buy .btns .btn { flex: 1; } .buy .btns .btn.main { flex: 2; } .buys { margin-top: 8px; }
+.bought { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; width: 100%; padding: 6px 0; line-height: 24px; } .bought span { overflow-wrap: anywhere; color: var(--ink); } .bought b { font-variant-numeric: tabular-nums; color: var(--ink); } .bought small { grid-column: 1 / -1; line-height: 20px; color: var(--soft); } .bought:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.where td { overflow-wrap: anywhere; } .where .gap-word { white-space: normal; }
+[data-style="paper"] .bought { padding: 0; line-height: 32px; } [data-style="paper"] .bought small { line-height: 32px; margin: -6px 0 6px; } @media (max-width: 899px) { [data-style="paper"] .buy .facts { box-shadow: 14px 0 0 var(--paper); } } [data-style="paper"] .buys { margin-top: 0; }
+[data-style="arcade"] .bought small { font-size: 19px; }

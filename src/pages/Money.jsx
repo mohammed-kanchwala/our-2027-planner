@@ -2,11 +2,11 @@ import { useState } from "react";
 import { json, setJson } from "../store.js";
 import { newId } from "../lib/markdown.mjs";
 import { addMonths, daysBetween, fmt, isIso } from "../lib/dates.mjs";
-import { gbp, latest, minimum, monthCheck, paymentsBefore, project, slowest } from "../lib/money.mjs";
+import { TYPES, cashCheck, gbp, latest, minimum, monthCheck, monthTotals, num, paymentsBefore, places, project, slowest } from "../lib/money.mjs";
 import { Icon, Line, slip } from "../bits.jsx";
+import { Purchases, pounds } from "./Purchases.jsx";
 
 const card = (id, fn) => setJson("money", (d) => { const c = d.cards.find((x) => x.id === id); if (c) fn(c); return d; });
-const num = (s) => { const n = parseFloat(String(s).replace(/[£,\s]/g, "")); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null; };
 const month = (ym, o = { month: "short", year: "numeric" }) => fmt(`${ym}-01`, o);
 const Amount = ({ value, onSave, label, placeholder }) => <Line className="amount" inputMode="decimal" label={label} placeholder={placeholder} value={value == null ? "" : gbp(value, value % 1 ? 2 : 0)} onSave={(v) => { const n = num(v); if (n != null) onSave(n); }} />;
 
@@ -93,6 +93,7 @@ export function MoneyLeft({ today }) {
   return (
     <>
       <h1>Money</h1>
+      <Purchases today={today} />
       <h2>Cards{cards.length > 1 && <small>{gbp(total)} owed at last count</small>}</h2>
       <ul className="cards">
         {cards.map(row)}
@@ -119,41 +120,88 @@ function CardForm({ c }) {
 
 const TRACKED = "2027"; // months before this are the average to compare with
 
-function Check({ m, months }) {
+/** Every shop or place, biggest first. Long lists start with the top eight. */
+function Places({ title, list, label }) {
+  const [all, setAll] = useState(false);
+  if (!list.length) return null;
+  return (
+    <>
+      <h2>{title}</h2>
+      <table className="spend where"><thead><tr><th>Place</th><th>Times</th><th>Spent</th></tr></thead><tbody>
+        {(all ? list : list.slice(0, 8)).map((p) => <tr key={p.id}><td>{p.name}<span className="small gap-word">{p.types.map((t) => label[t] ?? t).join(", ")}</span></td><td>{p.n}</td><td>{gbp(p.total, 2)}</td></tr>)}
+      </tbody></table>
+      {list.length > 8 && <button type="button" className="text-btn" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${list.length} places`}</button>}
+    </>
+  );
+}
+
+/** Types by what they came to, with no limits: a month still filling up, or the whole year. */
+function ByType({ totals, label }) {
+  const rows = Object.entries(totals).filter(([, n]) => n > 0.5).sort((a, b) => b[1] - a[1]);
+  const max = rows[0]?.[1] ?? 1;
+  return (
+    <table className="spend"><thead><tr><th>Type</th><th>Spent</th></tr></thead><tbody>
+      {rows.map(([k, n]) => <tr key={k}><td>{label[k] ?? k}<span className="track"><i style={{ width: `${(n / max) * 100}%` }} /></span></td><td>{gbp(n)}</td></tr>)}
+    </tbody></table>
+  );
+}
+
+function Check({ m, s, months }) {
   const [ym, pick] = useState(months.at(-1));
   const at = months.includes(ym) ? ym : months.at(-1);
-  const c = monthCheck(m.spending, m.budgets, at);
+  const isIn = (x) => !!s.months[x]; // that month's statements have been checked
+  const c = monthCheck(s, m.budgets, at, m.log);
   const left = c.limit - c.spent;
   const max = Math.max(...c.rows.map((x) => Math.max(x.spent, x.limit)), 1);
-  const year = months.map((x) => ({ ym: x, ...monthCheck(m.spending, m.budgets, x) }));
+  const year = months.filter(isIn).map((x) => ({ ym: x, ...monthCheck(s, m.budgets, x, m.log) }));
   const sum = (k) => year.reduce((n, x) => n + x[k], 0);
   const saved = (n) => (Math.round(n) < 0 ? <b className="over">{gbp(-n)} over</b> : gbp(n));
   const gap = (n) => (Math.round(n) < 0 ? <b className="over">{gbp(-n)} over</b> : `${gbp(n)} left`);
+  const total = (yms) => yms.reduce((out, x) => { for (const [k, n] of Object.entries(monthTotals(s, m.log, x))) out[k] = (out[k] ?? 0) + n; return out; }, {});
+  const add = (t) => Object.values(t).reduce((n, x) => n + x, 0);
+  const soFar = total([at]);
+  const whole = total(year.map((x) => x.ym));
+  const cash = cashCheck(s, m.log, at);
+  const name = month(at, { month: "long" });
   return (
     <>
-      <h2>{month(at, { month: "long" })}’s money check<small>{gbp(c.spent)} of {gbp(c.limit)}</small></h2>
+      <h2>{isIn(at) ? <>{name}’s money check<small>{gbp(c.spent)} of {gbp(c.limit)}</small></> : <>{name} so far<small>{pounds(add(soFar))}</small></>}</h2>
       {months.length > 1 && <div className="chips" role="group" aria-label="Month">{months.map((x) => <button type="button" key={x} className="chip" aria-pressed={x === at} onClick={() => pick(x)}>{month(x, { month: "short" })}</button>)}</div>}
-      <p>{Math.round(left) < 0 ? <><b>{gbp(-left)} over</b> your limits this month.</> : <><b>{gbp(left)} saved</b> from your limits this month.</>}</p>
-      <table className="spend"><thead><tr><th>Where it went</th><th>Spent</th><th>Limit</th></tr></thead><tbody>
-        {c.rows.map((x) => <tr key={x.k}><td>{m.spending.labels[x.k]}<span className="track"><i style={{ width: `${(Math.max(0, x.spent) / max) * 100}%` }} /><b style={{ left: `${(x.limit / max) * 100}%` }} /></span></td><td>{gbp(x.spent)}</td><td>{gbp(x.limit)}<span className="small gap-word">{gap(x.left)}</span></td></tr>)}
-      </tbody></table>
-      {c.outside.length > 0 && <p className="small">Outside the limits: {c.outside.map((x) => `${m.spending.labels[x.k]} ${gbp(x.spent)}`).join(", ")}.</p>}
-      <h2>Your year so far</h2>
-      <table className="spend year"><thead><tr><th>Month</th><th>Limit</th><th>Spent</th><th>Saved</th></tr></thead><tbody>
-        {year.map((x) => <tr key={x.ym}><td>{month(x.ym, { month: "long" })}</td><td>{gbp(x.limit)}</td><td>{gbp(x.spent)}</td><td>{saved(x.limit - x.spent)}</td></tr>)}
-        {year.length > 1 && <tr><td><b>Total</b></td><td>{gbp(sum("limit"))}</td><td>{gbp(sum("spent"))}</td><td>{saved(sum("limit") - sum("spent"))}</td></tr>}
-      </tbody></table>
+      {isIn(at) ? <>
+        <p>{Math.round(left) < 0 ? <><b>{gbp(-left)} over</b> your limits this month.</> : <><b>{gbp(left)} saved</b> from your limits this month.</>}</p>
+        <table className="spend"><thead><tr><th>Where it went</th><th>Spent</th><th>Limit</th></tr></thead><tbody>
+          {c.rows.map((x) => <tr key={x.k}><td>{s.labels[x.k]}<span className="track"><i style={{ width: `${(Math.max(0, x.spent) / max) * 100}%` }} /><b style={{ left: `${(x.limit / max) * 100}%` }} /></span></td><td>{gbp(x.spent)}</td><td>{gbp(x.limit)}<span className="small gap-word">{gap(x.left)}</span></td></tr>)}
+        </tbody></table>
+        {c.outside.length > 0 && <p className="small">Outside the limits: {c.outside.map((x) => `${s.labels[x.k]} ${gbp(x.spent)}`).join(", ")}.</p>}
+      </> : <>
+        <p className="small">Only the purchases you’ve added. This month’s statements aren’t in yet.</p>
+        <ByType totals={soFar} label={s.labels} />
+      </>}
+      {cash.out > 0 && <p className="small">{gbp(cash.out)} taken out in cash. {cash.missing > 0.5 ? <><b>{pounds(cash.missing)}</b> of it isn’t explained, so it isn’t counted. Add what it bought under Small purchases.</> : "You’ve explained all of it."}</p>}
+      <Places key={at} title={`${name}, place by place`} list={places(s, m.log, [at])} label={s.labels} />
+      {year.length > 0 && <>
+        <h2>Your year so far</h2>
+        <table className="spend year"><thead><tr><th>Month</th><th>Limit</th><th>Spent</th><th>Saved</th></tr></thead><tbody>
+          {year.map((x) => <tr key={x.ym}><td>{month(x.ym, { month: "long" })}</td><td>{gbp(x.limit)}</td><td>{gbp(x.spent)}</td><td>{saved(x.limit - x.spent)}</td></tr>)}
+          {year.length > 1 && <tr><td><b>Total</b></td><td>{gbp(sum("limit"))}</td><td>{gbp(sum("spent"))}</td><td>{saved(sum("limit") - sum("spent"))}</td></tr>}
+        </tbody></table>
+        {year.length > 1 && <>
+          <h2>Where the year went<small>{gbp(add(whole))} in all</small></h2>
+          <ByType totals={whole} label={s.labels} />
+          <Places title="The year, place by place" list={places(s, m.log, year.map((x) => x.ym))} label={s.labels} />
+        </>}
+      </>}
     </>
   );
 }
 
 export function MoneyRight() {
   const m = json("money");
-  const s = m.spending;
-  const every = s ? Object.keys(s.months).sort() : [];
+  const s = { labels: TYPES, months: {}, ...m.spending };
+  const every = Object.keys(s.months).sort();
   const months = every.filter((x) => x < TRACKED);
-  const checked = every.filter((x) => x >= TRACKED);
-  const cats = s ? Object.keys(s.labels).map((k) => ({ k, avg: months.reduce((n, x) => n + (s.months[x][k] ?? 0), 0) / (months.length || 1) })).filter((c) => c.avg > 0.5 || m.budgets?.[c.k] != null).sort((a, b) => (m.budgets?.[b.k] != null) - (m.budgets?.[a.k] != null) || b.avg - a.avg) : [];
+  const checked = [...new Set([...every, ...(m.log ?? []).filter((e) => e.amount > 0).map((e) => e.on?.slice(0, 7) ?? "")])].filter((x) => x >= TRACKED).sort();
+  const cats = Object.keys(s.labels).map((k) => ({ k, avg: months.reduce((n, x) => n + (s.months[x][k] ?? 0), 0) / (months.length || 1) })).filter((c) => c.avg > 0.5 || m.budgets?.[c.k] != null).sort((a, b) => (m.budgets?.[b.k] != null) - (m.budgets?.[a.k] != null) || b.avg - a.avg);
   const max = Math.max(...cats.map((c) => Math.max(c.avg, m.budgets?.[c.k] ?? 0)), 1);
   const limited = cats.filter((c) => m.budgets?.[c.k] != null);
   const total = (limited.length ? limited : cats).reduce((n, c) => n + c.avg, 0);
@@ -162,7 +210,7 @@ export function MoneyRight() {
   return (
     <>
       {m.owed?.length > 1 && <><h2>What the cards add up to</h2><Chart points={m.owed.map((o) => ({ k: o.id, v: o.total }))} label="Total owed at each month’s statements" />{m.owedNote && <p className="small">{m.owedNote}</p>}</>}
-      {checked.length > 0 && <Check m={m} months={checked} />}
+      {checked.length > 0 && <Check m={m} s={s} months={checked} />}
       {cats.length > 0 && <>
         <h2>Monthly limits<small>{plan ? `${gbp(plan)} a month. 2026: ${gbp(total)}` : `${gbp(total)} average`}</small></h2>
         <p className="small">{s.note}</p>

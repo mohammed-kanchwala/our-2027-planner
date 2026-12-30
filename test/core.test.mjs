@@ -6,7 +6,7 @@ import { addDays, addMonths, isoWeek, monday, weekKey } from "../src/lib/dates.m
 import { parseTasks, buildTasks, parseSections, buildSections, section } from "../src/lib/markdown.mjs";
 import { mergeText, mergeFile } from "../src/lib/merge.mjs";
 import { syncOnce, applySync, blobSha } from "../src/lib/github.mjs";
-import { project, paymentsBefore, slowest, monthCheck } from "../src/lib/money.mjs";
+import { project, paymentsBefore, slowest, monthCheck, monthTotals, places, cashCheck, guessType } from "../src/lib/money.mjs";
 import { streak } from "../src/lib/habits.mjs";
 
 test("dates around New Year", () => {
@@ -176,6 +176,42 @@ test("a month is checked against its limits", () => {
   assert.deepEqual(c.outside.map((r) => r.k), ["trips"]);
   assert.equal(monthCheck({ ...spending, limits: { "2027-01": { food: 200 } } }, { food: 100 }, "2027-01").limit, 200);
   assert.deepEqual(monthCheck(undefined, {}, "2027-01"), { rows: [], spent: 0, limit: 0, outside: [] });
+});
+
+const buy = (id, on, amount, type, paid, more) => ({ id, on, amount, type, paid, what: id, ...more });
+
+test("purchases you add never count twice", () => {
+  const log = [buy("snack", "2027-03-04", 2.1, "food", "cash"), buy("lamp", "2027-03-05", 20, "home", "card"), buy("socks", "2027-03-06", 7, "gifts", "voucher"), buy("later", "2027-04-01", 9, "food", "cash")];
+  assert.deepEqual(monthTotals(undefined, log, "2027-03"), { food: 2.1, home: 20, gifts: 7 });
+  const spending = { months: { "2027-03": { food: 50.2, home: 20 } } };
+  assert.deepEqual(monthTotals(spending, log, "2027-03"), { food: 52.3, home: 20 });
+  assert.deepEqual(spending.months["2027-03"], { food: 50.2, home: 20 });
+  assert.equal(monthCheck({ ...spending, labels: { food: "Food" } }, { food: 60 }, "2027-03", log).spent, 52.3);
+});
+
+test("a payment nobody recognised moves once it has a type", () => {
+  const spending = { months: { "2027-03": { food: 10, unknown: 30 } } };
+  const ask = (type) => [buy("x", "2027-03-09", 12.5, type, "card", { ask: true })];
+  assert.deepEqual(monthTotals(spending, ask("unknown"), "2027-03"), { food: 10, unknown: 30 });
+  assert.deepEqual(monthTotals(spending, ask("food"), "2027-03"), { food: 22.5, unknown: 17.5 });
+  const at = (type) => places(spending, ask(type).map((e) => ({ ...e, where: "Kiosk" })), ["2027-03"]).map((p) => p.total);
+  assert.deepEqual([at("unknown"), at("food")], [[], [12.5]]);
+});
+
+test("places join the statements and your own cash purchases", () => {
+  const spending = { months: { "2027-03": { food: 40, fuel: 30 } }, cash: { "2027-03": 20 }, places: { "2027-03": [{ id: "a", name: "Corner Shop", type: "food", total: 40, n: 3 }, { id: "b", name: "Corner Shop", type: "fuel", total: 30, n: 1 }] } };
+  const log = [buy("milk", "2027-03-02", 1.5, "food", "cash", { where: "corner shop " }), buy("tea", "2027-03-02", 4, "food", "card", { where: "Corner Shop" }), buy("fair", "2027-03-03", 6, "fun", "cash", { where: "Fair" })];
+  assert.deepEqual(places(spending, log, ["2027-03"]).map((p) => [p.name, p.total, p.n, p.types]), [["Corner Shop", 71.5, 5, ["food", "fuel"]], ["Fair", 6, 1, ["fun"]]]);
+  assert.deepEqual(cashCheck(spending, log, "2027-03"), { out: 20, noted: 7.5, missing: 12.5 });
+  assert.equal(guessType(log, "Milk", ""), "food");
+  assert.equal(guessType(log, "Candyfloss", "fair"), "fun");
+  assert.equal(guessType(log, "Something", ""), undefined);
+});
+
+test("purchases added on two devices are both kept", () => {
+  const f = (log) => JSON.stringify({ cards: [], pots: [], ...(log && { log }) });
+  const out = JSON.parse(mergeFile("money.json", f(), f([buy("p", "2027-03-02", 1, "food", "cash")]), f([buy("l", "2027-03-02", 2, "food", "cash")])));
+  assert.deepEqual(out.log.map((e) => e.id).sort(), ["l", "p"]);
 });
 
 test("streaks skip rest days and wait for today", () => {
