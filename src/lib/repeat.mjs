@@ -28,10 +28,11 @@ export function nextDue(due, every, today) {
   while (step(due, every, n) < today) n++;
   return step(due, every, n);
 }
-/** The task that follows this one. Its id comes from the date, so two devices make the same task. */
+/** The task that follows this one. Its id comes from the date, so two devices make the same task.
+ *  An amount in brackets at the end, like (£120.50), belongs to one date only, so it isn't carried over. */
 export function nextTask(t, today) {
   const due = nextDue(t.due, t.every, today);
   if (!due) return null;
   const { step: _, on: __, ...rest } = t;
-  return { ...rest, id: `${t.id.split(".")[0]}.${due.replace(/-/g, "")}`, done: false, due };
+  return { ...rest, title: rest.title.replace(/\s*\(£[\d,.]+\)$/, ""), id: `${t.id.split(".")[0]}.${due.replace(/-/g, "")}`, done: false, due };
 }
