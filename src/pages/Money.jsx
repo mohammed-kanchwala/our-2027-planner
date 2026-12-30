@@ -2,7 +2,7 @@ import { useState } from "react";
 import { json, setJson } from "../store.js";
 import { newId } from "../lib/markdown.mjs";
 import { addMonths, daysBetween, fmt, isIso } from "../lib/dates.mjs";
-import { gbp, latest, minimum, paymentsBefore, project, slowest } from "../lib/money.mjs";
+import { gbp, latest, minimum, monthCheck, paymentsBefore, project, slowest } from "../lib/money.mjs";
 import { Icon, Line, slip } from "../bits.jsx";
 
 const card = (id, fn) => setJson("money", (d) => { const c = d.cards.find((x) => x.id === id); if (c) fn(c); return d; });
@@ -117,25 +117,51 @@ function CardForm({ c }) {
   );
 }
 
+const TRACKED = "2027"; // months before this are the average to compare with
+
+function Check({ m, months }) {
+  const [ym, pick] = useState(months.at(-1));
+  const at = months.includes(ym) ? ym : months.at(-1);
+  const c = monthCheck(m.spending, m.budgets, at);
+  const left = c.limit - c.spent;
+  const max = Math.max(...c.rows.map((x) => Math.max(x.spent, x.limit)), 1);
+  const gap = (n) => (Math.round(n) < 0 ? <b className="over">{gbp(-n)} over</b> : `${gbp(n)} left`);
+  return (
+    <>
+      <h2>{month(at, { month: "long" })}’s money check<small>{gbp(c.spent)} of {gbp(c.limit)}</small></h2>
+      {months.length > 1 && <div className="chips" role="group" aria-label="Month">{months.map((x) => <button type="button" key={x} className="chip" aria-pressed={x === at} onClick={() => pick(x)}>{month(x, { month: "short" })}</button>)}</div>}
+      <p>{Math.round(left) < 0 ? <><b>{gbp(-left)} over</b> your limits this month.</> : <><b>{gbp(left)} under</b> your limits this month.</>}</p>
+      <table className="spend"><thead><tr><th>Where it went</th><th>Spent</th><th>Limit</th></tr></thead><tbody>
+        {c.rows.map((x) => <tr key={x.k}><td>{m.spending.labels[x.k]}<span className="track"><i style={{ width: `${(Math.max(0, x.spent) / max) * 100}%` }} /><b style={{ left: `${(x.limit / max) * 100}%` }} /></span></td><td>{gbp(x.spent)}</td><td>{gbp(x.limit)}<span className="small gap-word">{gap(x.left)}</span></td></tr>)}
+      </tbody></table>
+      {c.outside.length > 0 && <p className="small">Outside the limits: {c.outside.map((x) => `${m.spending.labels[x.k]} ${gbp(x.spent)}`).join(", ")}.</p>}
+    </>
+  );
+}
+
 export function MoneyRight() {
   const m = json("money");
   const s = m.spending;
-  const months = s ? Object.keys(s.months).sort() : [];
-  const cats = s ? Object.keys(s.labels).map((k) => ({ k, avg: months.reduce((n, x) => n + (s.months[x][k] ?? 0), 0) / months.length })).filter((c) => c.avg > 0.5).sort((a, b) => b.avg - a.avg) : [];
+  const every = s ? Object.keys(s.months).sort() : [];
+  const months = every.filter((x) => x < TRACKED);
+  const checked = every.filter((x) => x >= TRACKED);
+  const cats = s ? Object.keys(s.labels).map((k) => ({ k, avg: months.reduce((n, x) => n + (s.months[x][k] ?? 0), 0) / (months.length || 1) })).filter((c) => c.avg > 0.5 || m.budgets?.[c.k] != null).sort((a, b) => (m.budgets?.[b.k] != null) - (m.budgets?.[a.k] != null) || b.avg - a.avg) : [];
   const max = Math.max(...cats.map((c) => Math.max(c.avg, m.budgets?.[c.k] ?? 0)), 1);
-  const total = cats.reduce((n, c) => n + c.avg, 0);
+  const limited = cats.filter((c) => m.budgets?.[c.k] != null);
+  const total = (limited.length ? limited : cats).reduce((n, c) => n + c.avg, 0);
   const plan = cats.reduce((n, c) => n + (m.budgets?.[c.k] ?? 0), 0);
   const pot = (id, fn) => setJson("money", (d) => { const p = d.pots.find((x) => x.id === id); if (p) fn(p); return d; });
   return (
     <>
       {m.owed?.length > 1 && <><h2>What the cards add up to</h2><Chart points={m.owed.map((o) => ({ k: o.id, v: o.total }))} label="Total owed at each month’s statements" />{m.owedNote && <p className="small">{m.owedNote}</p>}</>}
+      {checked.length > 0 && <Check m={m} months={checked} />}
       {cats.length > 0 && <>
-        <h2>A month on the cards<small>{gbp(total)} average{plan ? `, ${gbp(plan)} planned` : ""}</small></h2>
+        <h2>Monthly limits<small>{plan ? `${gbp(plan)} a month. 2026: ${gbp(total)}` : `${gbp(total)} average`}</small></h2>
         <p className="small">{s.note}</p>
-        <table className="spend"><thead><tr><th>Where it went</th><th>2026 average</th><th>2027 limit</th></tr></thead><tbody>
+        <table className="spend"><thead><tr><th>Where it went</th><th>2026 average</th><th>Limit</th></tr></thead><tbody>
           {cats.map((c) => { const b = m.budgets?.[c.k]; return (
             <tr key={c.k} title={`${s.labels[c.k]}: ${gbp(c.avg)} a month on average`}><td>{s.labels[c.k]}<span className="track"><i style={{ width: `${(c.avg / max) * 100}%` }} />{b != null && <b style={{ left: `${(b / max) * 100}%` }} />}</span></td><td>{gbp(c.avg)}</td>
-              <td><Amount label={`2027 limit for ${s.labels[c.k]}`} placeholder="Set" value={b} onSave={(n) => setJson("money", (d) => { (d.budgets ??= {})[c.k] = n; return d; })} /></td></tr>); })}
+              <td><Amount label={`Monthly limit for ${s.labels[c.k]}`} placeholder="Set" value={b} onSave={(n) => setJson("money", (d) => { (d.budgets ??= {})[c.k] = n; return d; })} /></td></tr>); })}
         </tbody></table></>}
       <h2>Pots and trips</h2>
       <ul className="pots">{m.pots.map((p) => { const share = p.target ? Math.min(1, (p.saved ?? 0) / p.target) : 0; return (

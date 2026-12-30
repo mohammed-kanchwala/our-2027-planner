@@ -6,7 +6,7 @@ import { addDays, addMonths, isoWeek, monday, weekKey } from "../src/lib/dates.m
 import { parseTasks, buildTasks, parseSections, buildSections, section } from "../src/lib/markdown.mjs";
 import { mergeText, mergeFile } from "../src/lib/merge.mjs";
 import { syncOnce, applySync, blobSha } from "../src/lib/github.mjs";
-import { project, paymentsBefore, slowest } from "../src/lib/money.mjs";
+import { project, paymentsBefore, slowest, monthCheck } from "../src/lib/money.mjs";
 import { streak } from "../src/lib/habits.mjs";
 
 test("dates around New Year", () => {
@@ -165,6 +165,16 @@ test("small loans can have small payments", () => {
   assert.equal(slowest(60), 5);
   assert.equal(slowest(2.5), 3);
   assert.equal(project({ apr: 0, payDay: 10 }, 480, 20, "2026-12-28").cleared, "2028-12");
+});
+
+test("a month is checked against its limits", () => {
+  const spending = { labels: { food: "Food", fuel: "Fuel", trips: "Trips", gifts: "Gifts" }, months: { "2027-01": { food: 120, fuel: 30, trips: 400 } } };
+  const c = monthCheck(spending, { food: 100, fuel: 50, gifts: 10 }, "2027-01");
+  assert.deepEqual(c.rows.map((r) => [r.k, r.left]), [["food", -20], ["fuel", 20], ["gifts", 10]]);
+  assert.equal(c.spent, 150);
+  assert.equal(c.limit, 160);
+  assert.deepEqual(c.outside.map((r) => r.k), ["trips"]);
+  assert.deepEqual(monthCheck(undefined, {}, "2027-01"), { rows: [], spent: 0, limit: 0, outside: [] });
 });
 
 test("streaks skip rest days and wait for today", () => {

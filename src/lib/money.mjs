@@ -29,3 +29,12 @@ export function paymentsBefore(card, today = isoDay()) {
   for (let ym = addMonths(today.slice(0, 7), 1); `${ym}-${String(card.payDay ?? 14).padStart(2, "0")}` <= card.promoEnds; ym = addMonths(ym, 1)) n++;
   return n;
 }
+
+/** One month's spending next to its limits. Anything without a limit is listed separately and never counts as over. */
+export function monthCheck(spending, budgets = {}, ym) {
+  const got = spending?.months?.[ym] ?? {};
+  const all = Object.keys(spending?.labels ?? {}).map((k) => ({ k, spent: got[k] ?? 0, limit: budgets[k] }));
+  const rows = all.filter((r) => r.limit != null).map((r) => ({ ...r, left: r.limit - r.spent })).sort((a, b) => b.limit - a.limit);
+  const sum = (key) => rows.reduce((n, r) => n + r[key], 0);
+  return { rows, spent: sum("spent"), limit: sum("limit"), outside: all.filter((r) => r.limit == null && r.spent > 0.5).sort((a, b) => b.spent - a.spent) };
+}
