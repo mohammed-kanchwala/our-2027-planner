@@ -82,10 +82,10 @@ export function Writing({ value, onChange, label, placeholder, rows = 3, bare })
 export const Ring = ({ on }) => <svg className={`ring ${on ? "on" : ""}`} viewBox="0 0 200 120" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M150 14C100-2 20 8 9 55c-9 42 60 58 112 52 48-5 76-30 70-60C185 18 130 6 78 16" /></svg>;
 
 let say = () => {};
-export const slip = (text, undo) => say({ text, undo, id: Date.now() + Math.random() });
+export const slip = (text, undo, label = "Undo") => say({ text, undo, label, id: Date.now() + Math.random() });
 export function Slip() {
   const [s, set] = useState(null);
   say = set;
   useEffect(() => { if (!s) return; const t = setTimeout(() => set(null), 7000); return () => clearTimeout(t); }, [s]);
-  return <div className="slip-wrap" role="status">{s && <div className="slip" key={s.id}><span>{s.text}</span>{s.undo && <button type="button" onClick={() => { s.undo(); set(null); }}>Undo</button>}</div>}</div>;
+  return <div className="slip-wrap" role="status">{s && <div className="slip" key={s.id}><span>{s.text}</span>{s.undo && <button type="button" onClick={() => { s.undo(); set(null); }}>{s.label}</button>}</div>}</div>;
 }

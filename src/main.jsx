@@ -18,6 +18,7 @@ import { useLook } from "./looks/index.js";
 import "./install.js";
 import App from "./App.jsx";
 import { refresh } from "./reminders.jsx";
+import { keepUpdated } from "./update.js";
 load().then(() => {
   // A shared style link, such as /comic, switches to that style once. The address then goes back to normal.
   const want = document.querySelector('meta[name="look"]')?.content;
@@ -26,5 +27,7 @@ load().then(() => {
   createRoot(document.getElementById("root")).render(<App />);
   refresh();
 });
-if ("serviceWorker" in navigator && location.protocol.startsWith("http") && import.meta.env.PROD && import.meta.env.MODE !== "single")
-  navigator.serviceWorker.register("./sw.js").catch(() => {});
+if (location.protocol.startsWith("http") && import.meta.env.PROD && import.meta.env.MODE !== "single") {
+  navigator.serviceWorker?.register("./sw.js").catch(() => {});
+  keepUpdated();
+}
