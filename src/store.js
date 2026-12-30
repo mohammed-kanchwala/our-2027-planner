@@ -83,7 +83,7 @@ function parsed(path, fn, fallback) {
   cache.set(path, { text, value });
   return value;
 }
-const EMPTY = { goals: { goals: [] }, habits: { habits: [], log: {} }, money: { cards: [], pots: [] }, gym: { days: {} }, renewals: { items: [] }, documents: { items: [] }, together: { people: [], goals: [] } };
+const EMPTY = { goals: { goals: [] }, habits: { habits: [], log: {} }, money: { cards: [], pots: [] }, gym: { days: {} }, renewals: { items: [] }, documents: { items: [] }, files: { folders: [], files: [] }, together: { people: [], goals: [] } };
 export const tasks = () => parsed("tasks.md", parseTasks, [{ id: "head", line: "# Tasks" }]);
 export const json = (name) => parsed(`${name}.json`, (t) => ({ ...EMPTY[name], ...JSON.parse(t) }), EMPTY[name]);
 export const sections = (path) => parsed(path, parseSections, []);

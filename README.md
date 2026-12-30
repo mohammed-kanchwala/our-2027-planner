@@ -26,6 +26,7 @@ No personal data belongs in this repository. Your planner lives on your devices 
 | `gym.json` | Workouts, cardio and the gym and home plans |
 | `renewals.json` | What runs out, when, and how early to be reminded |
 | `documents.json` | A list of documents, each with a link to the file in Google Drive. Never the file, or its number |
+| `files.json` | Optional: the name, folder and link of every file in Google Drive, for the search on the Documents page. A script makes it, and the app only reads it |
 
 `tasks.md`, `notes/` and `daily/` match the earlier Life OS app, so those files can be copied straight in.
 

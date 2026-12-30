@@ -46,6 +46,14 @@
 .to-list { display: none; } @media (max-width: 899px) { .to-list { display: inline-flex; } .on-notes .book:has(.note-bar) .page.left { display: none; } .note-bar { gap: 0 14px; } .note-bar select { max-width: 130px; } }
 
 
+/* Files in Drive: the name opens the file, the line under it says where it is */
+.files li { padding: 5px 0 9px; line-height: 24px; overflow-wrap: anywhere; } .files a, .files li > span { display: block; color: var(--ink); font-weight: 600; text-decoration: none; } .files a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.files small, .files .link { font-size: 14px; line-height: 20px; } .files small { display: block; color: var(--soft); } .files .link { display: inline; min-height: 0; text-align: left; color: inherit; } .files .link:hover { color: var(--ink); }
+.crumbs { overflow-wrap: anywhere; color: var(--soft); } .crumbs .link { min-height: 0; } .in-drive { margin: 14px 0 4px; } [data-style="paper"] .in-drive { margin: 10px 0 9px; }
+[data-style="paper"] .files li { padding: 0; line-height: 32px; } [data-style="paper"] .files :is(small, .link) { line-height: 32px; } [data-style="paper"] .files small { margin-top: -6px; margin-bottom: 6px; }
+[data-style="arcade"] .files :is(small, .link) { font-size: 19px; line-height: 22px; }
+@media (max-width: 899px) { .files a { padding: 6px 0 2px; } [data-style="paper"] .files a { padding: 0; } }
+
 /* Gym */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .t-gym { --t: #b9d033; --tt: #232b05; } @media (max-width: 899px) { .t-gym.tab { display: none !important; } }
