@@ -6,7 +6,7 @@ import { addDays, addMonths, isoWeek, monday, weekKey } from "../src/lib/dates.m
 import { parseTasks, buildTasks, parseSections, buildSections, section } from "../src/lib/markdown.mjs";
 import { mergeText, mergeFile } from "../src/lib/merge.mjs";
 import { syncOnce, applySync, blobSha } from "../src/lib/github.mjs";
-import { project, paymentsBefore } from "../src/lib/money.mjs";
+import { project, paymentsBefore, slowest } from "../src/lib/money.mjs";
 import { streak } from "../src/lib/habits.mjs";
 
 test("dates around New Year", () => {
@@ -157,6 +157,14 @@ test("payoff: no interest before the 0% offer ends, interest after", () => {
   assert.equal(q.points[3].balance, 9000);
   assert.ok(Math.abs(q.points[4].interest - 9000 * (1.2 ** (1 / 12) - 1)) < 0.01);
   assert.equal(project(card, 12000, 50, "2026-12-28").cleared, null);
+});
+
+test("small loans can have small payments", () => {
+  assert.equal(slowest(30000), 100);
+  assert.equal(slowest(480), 8);
+  assert.equal(slowest(60), 5);
+  assert.equal(slowest(2.5), 3);
+  assert.equal(project({ apr: 0, payDay: 10 }, 480, 20, "2026-12-28").cleared, "2028-12");
 });
 
 test("streaks skip rest days and wait for today", () => {

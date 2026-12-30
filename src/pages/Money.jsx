@@ -2,7 +2,7 @@ import { useState } from "react";
 import { json, setJson } from "../store.js";
 import { newId } from "../lib/markdown.mjs";
 import { addMonths, daysBetween, fmt, isIso } from "../lib/dates.mjs";
-import { gbp, latest, minimum, paymentsBefore, project } from "../lib/money.mjs";
+import { gbp, latest, minimum, paymentsBefore, project, slowest } from "../lib/money.mjs";
 import { Icon, Line, slip } from "../bits.jsx";
 
 const card = (id, fn) => setJson("money", (d) => { const c = d.cards.find((x) => x.id === id); if (c) fn(c); return d; });
@@ -48,9 +48,9 @@ function Chart({ points, label, line, today }) {
 function Plan({ c, today }) {
   const last = latest(c);
   const n = paymentsBefore(c, today);
-  const min = c.loan ? Math.min(100, Math.ceil(last.balance)) : Math.ceil(minimum(c, last.balance));
+  const min = c.loan ? slowest(last.balance) : Math.ceil(minimum(c, last.balance));
   const top = Math.max(min + 10, Math.ceil((n ? last.balance / n : last.balance / 6) / 10) * 10);
-  const pay = Math.min(top, Math.max(min, c.plan ?? min));
+  const pay = Math.min(top, Math.max(min, c.plan ?? (c.loan ? 100 : min)));
   const [live, setLive] = useState(null);
   const p = live ?? pay;
   const r = project(c, last.balance, p, today);
