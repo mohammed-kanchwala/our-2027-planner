@@ -2,6 +2,7 @@ import { useState } from "react";
 import { connect, disconnect, exportFile, getSettings, getSync, importFile, pending, setSettings, syncNow } from "../store.js";
 import { slip } from "../bits.jsx";
 import { Styles } from "../picker.jsx";
+import { install, useInstall } from "../install.js";
 
 const time = (t) => new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 export function syncText(s) {
@@ -12,6 +13,32 @@ export function syncText(s) {
   return pending() ? "Saved here, sync due" : `Synced ${time(s.at)}`;
 }
 const Out = ({ href, children }) => <a href={href} target="_blank" rel="noreferrer">{children}</a>;
+
+function Install({ synced }) {
+  const how = useInstall();
+  if (how === "app" || how === "other") return null;
+  return (
+    <>
+      <h2>Use it as an app</h2>
+      {how === "done" && <p role="status">Installed. Open it from your home screen or your list of apps.</p>}
+      {how === "ready" && <><p>It gets its own icon and opens without the browser around it. What you’ve written stays.</p><button type="button" className="btn main gap" onClick={install}>Install the planner</button></>}
+      {how === "android" && <>
+        <p>Your browser hasn’t offered to install the planner yet. Use the planner for a minute, then open it again, and an Install button may appear here.</p>
+        <p className="gap">You can also open the browser’s menu and look for Install app, Install and create shortcut, or Add to Home screen.</p>
+        <p className="gap">If none of those are there, your phone’s home screen may be blocking new icons:</p>
+        <ol className="steps">
+          <li>Hold an empty part of the home screen, open its settings and turn off Lock Home screen layout, if it’s there.</li>
+          <li>In the phone’s settings, search for Default apps, open Home app and choose your home screen again.</li>
+          <li>Restart the phone and open the planner again.</li>
+        </ol>
+      </>}
+      {how === "apple" && <>
+        <ol className="steps"><li>Open the planner in Safari and tap Share.</li><li>Choose Add to Home Screen, then Add.</li></ol>
+        <p>The app starts empty, because it keeps its own copy. {synced ? "Connect it to GitHub again there, and everything comes back." : "Save a backup below first, then open that file in the app."}</p>
+      </>}
+    </>
+  );
+}
 
 export function SyncLeft() {
   const set = getSettings();
@@ -26,6 +53,7 @@ export function SyncLeft() {
       <p>This {set.device || "device"} syncs with <Out href={`https://github.com/${set.repo}`}>{set.repo}</Out> a few seconds after each change, and whenever you open the planner.</p>
       {s.state === "error" || s.state === "offline" ? <p className="error" role="alert">{s.message}</p> : <p role="status">{syncText(s)}.</p>}
       <button type="button" className="btn main" onClick={() => syncNow(true)}>Sync now</button>
+      <Install synced />
       <h2>Replace the token</h2>
       <form className="form" onSubmit={(e) => { e.preventDefault(); connect({ repo: set.repo, token: f.token, device: set.device }).then(() => setF({ ...f, token: "" })); }}>
         <label>New token<input type="password" autoComplete="off" value={f.token} onChange={on("token")} required /></label>
@@ -52,6 +80,7 @@ export function SyncLeft() {
         <button type="submit" className="btn main" disabled={busy}>{busy ? "Connecting" : "Connect"}</button>
       </form>
       <p className="small">The token is stored in this browser. Don’t connect on a shared computer.</p>
+      <Install />
     </>
   );
 }

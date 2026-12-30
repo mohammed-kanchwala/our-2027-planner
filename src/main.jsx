@@ -15,6 +15,7 @@ import "@fontsource/modak/latin-400.css";
 import "@fontsource-variable/baloo-2/wght.css";
 import { getSettings, load, setSettings } from "./store.js";
 import { useLook } from "./looks/index.js";
+import "./install.js";
 import App from "./App.jsx";
 load().then(() => {
   // A shared style link, such as /comic, switches to that style once. The address then goes back to normal.
