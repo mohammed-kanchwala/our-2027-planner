@@ -15,7 +15,7 @@ if (process.env.GITHUB_EVENT_NAME === "push") { // reminders.json changed: greet
 let failed = 0;
 for (const d of devices) for (const m of list) {
   try {
-    await sendNotification(d.sub, JSON.stringify(m), { TTL: 43200, urgency: "high", vapidDetails: { subject: "https://our-2027-planner.netlify.app", publicKey: d.pub, privateKey: d.key } });
+    await sendNotification(d.sub, JSON.stringify(m), { TTL: 43200, urgency: "high", vapidDetails: { subject: "https://our-2027-planner.mk-planner.workers.dev", publicKey: d.pub, privateKey: d.key } });
   } catch (e) {
     const gone = e.statusCode === 404 || e.statusCode === 410;
     console.log(`${d.name}: ${gone ? "this device no longer accepts reminders" : `failed (${e.statusCode ?? e.message})`}`);

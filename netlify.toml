@@ -1,6 +1,5 @@
-# Netlify builds and publishes every push to main. If a test fails, nothing is published and the live site stays as it was.
+# The planner moved to Cloudflare (wrangler.jsonc) in December 2026. "exit 0" tells Netlify to skip every build, so it uses no credits.
 [build]
   publish = "dist"
-  command = "npm test && SITE=https://our-2027-planner.netlify.app npm run build"
-[build.environment]
-  NODE_VERSION = "22"
+  command = "npm test && npm run build"
+  ignore = "exit 0"

@@ -2,7 +2,7 @@
 
 A planner for tasks, notes, goals, habits, money, renewals, documents and a journal. It comes in six styles, has a Together section for joint goals, runs in the browser, works offline, and syncs to a private GitHub repository.
 
-Open it at https://our-2027-planner.netlify.app. It starts empty, and what you write stays on your device unless you turn on sync.
+Open it at https://our-2027-planner.mk-planner.workers.dev. It starts empty, and what you write stays on your device unless you turn on sync.
 
 No personal data belongs in this repository. Your planner lives on your devices and in a separate private repository.
 
@@ -33,15 +33,13 @@ No personal data belongs in this repository. Your planner lives on your devices 
 
 ## Publishing
 
-Cloudflare Pages can publish it too: build command `npm test && npm run build`, output folder `dist`. `public/_headers` works on both.
-
-Netlify watches `main`. Each push runs the tests, builds the site and publishes it. If a test or the build fails, the live site doesn't change. This repository is public because Netlify's free plan refused to build it while it was private.
+Cloudflare Workers watches `main`. Each push runs the tests, builds the site and publishes it, with the settings in `wrangler.jsonc`. If a test or the build fails, the live site doesn't change. The old Netlify site no longer updates.
 
 ## Styles
 
 `paper`, `arcade`, `comic`, `fruit-stand`, `toy-synth` and `aquarium`. Each has its own page after a build, so `/comic` opens an empty planner in that style. The style is a setting on each device. Each lives in `src/looks/`.
 
-Set `SITE=https://your-address` when building to add preview pictures to shared links. The host needs to serve `/comic` from `comic.html`, as Netlify does.
+Set `SITE=https://your-address` when building to add preview pictures to shared links. The host needs to serve `/comic` from `comic.html`, as Cloudflare does.
 
 ## Joint goals
 
