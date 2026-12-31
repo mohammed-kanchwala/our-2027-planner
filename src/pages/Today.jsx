@@ -95,7 +95,7 @@ export function TodayLeft({ arg, go, today }) {
         </div>
       </header>
       <Writing key={day} bare rows={1} label="Focus for the day" placeholder="If only one thing gets done, it’s…" value={get("Focus")} onChange={(v) => set("Focus", v.replace(/\n/g, " "))} />
-      {day === today && <LeftToSpend today={today} />}
+      {day === today && <LeftToSpend today={today} go={go} />}
       {late.length > 0 && <><h2>Carried over</h2><ul className="list">{late.map((t) => <Task key={t.id} t={t} today={today} />)}</ul></>}
       <h2>To do</h2>
       <ul className="list">{mine.map((t) => <Task key={t.id} t={t} today={today} plain />)}</ul>

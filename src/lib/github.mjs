@@ -1,6 +1,6 @@
 import { mergeFile } from "./merge.mjs";
 
-export const MANAGED = /^(tasks\.md|goals\.json|habits\.json|money\.json|gym\.json|renewals\.json|documents\.json|files\.json|reminders\.json|inbox\.json|bond\/\d{4}-\d{2}\.json|(daily|notes|reviews)\/.+\.md)$/;
+export const MANAGED = /^(tasks\.md|goals\.json|habits\.json|money\.json|gym\.json|renewals\.json|documents\.json|files\.json|reminders\.json|inbox\.json|wishes\.json|bond\/\d{4}-\d{2}\.json|(daily|notes|reviews)\/.+\.md)$/;
 
 /** Joint goals live in a repository of their own. Neither sync can read the other's files. */
 export const TOGETHER = /^together\.json$/;

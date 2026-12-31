@@ -69,7 +69,7 @@ export function SyncLeft() {
   return (
     <>
       <h1>GitHub sync</h1>
-      <p>Your notes, tasks, goals, habits, journal, money, renewals and document links sync to a private repository only you can open.</p>
+      <p>Your notes, tasks, goals, habits, journal, money, renewals, wish list and document links sync to a private repository only you can open.</p>
       <ol className="steps">
         <li><Out href="https://github.com/new?name=planner-2027-data&visibility=private">Create a private repository</Out>. The name is up to you.</li>
         <li><Out href="https://github.com/settings/personal-access-tokens/new?name=2027+planner&contents=write&expires_in=365">Create a fine-grained token</Out>. Under Repository access, choose only that repository. Under Permissions, set Contents to Read and write.</li>

@@ -28,6 +28,7 @@ No personal data belongs in this repository. Your planner lives on your devices 
 | `renewals.json` | What runs out, when, and how early to be reminded |
 | `bond/2027-01.json` | Purchases sent from the Bond app, one file a month. The planner only reads them. The format is in `src/lib/bond.mjs` |
 | `inbox.json` | Quick notes from the Today page, waiting for Claude to read and clear them. The box shows once GitHub is connected |
+| `wishes.json` | Things to buy one day: need or like, a rough price, and the prices found at each shop |
 | `documents.json` | A list of documents, each with a link to the file in Google Drive. Never the file, or its number |
 | `files.json` | Optional: the name, folder and link of every file in Google Drive, for the search on the Documents page. A script makes it, and the app only reads it |
 
