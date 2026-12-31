@@ -6,6 +6,7 @@ import { TYPES, cashCheck, gbp, latest, minimum, monthCheck, monthTotals, num, p
 import { Icon, Line, slip } from "../bits.jsx";
 import { Purchases, pounds } from "./Purchases.jsx";
 import { FromBond, bondOn, bought } from "../bond.jsx";
+import { WhatIf } from "../whatif.jsx";
 
 const card = (id, fn) => setJson("money", (d) => { const c = d.cards.find((x) => x.id === id); if (c) fn(c); return d; });
 const month = (ym, o = { month: "short", year: "numeric" }) => fmt(`${ym}-01`, o);
@@ -102,6 +103,7 @@ export function MoneyLeft({ today }) {
       </ul>
       {!cards.length && <p className="empty">Add a card to plan paying it off, especially one with a 0% offer that ends this year.</p>}
       <button type="button" className="text-btn" onClick={() => create({ name: "New card", apr: 24.9 })}><Icon name="plus" />Add a card</button>
+      <WhatIf today={today} />
       <h2>Loans</h2>
       <ul className="cards">{loans.map(row)}</ul>
       <button type="button" className="text-btn" onClick={() => create({ name: "New loan", apr: 0, loan: true })}><Icon name="plus" />Add a loan</button>

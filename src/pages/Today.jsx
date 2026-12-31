@@ -12,6 +12,8 @@ import { Inbox } from "../inbox.jsx";
 import { LeftToSpend } from "../bond.jsx";
 import { gymHabit } from "../lib/gym.mjs";
 import { GymToday } from "./Gym.jsx";
+import { weighHabit } from "../lib/weight.mjs";
+import { WeighToday } from "../weight.jsx";
 
 export const DAILY = ["Focus", "Journal", "Wins", "Learnings"];
 export const useDay = (iso) => {
@@ -158,6 +160,7 @@ export function TodayRight({ arg, go, today }) {
       {!wanted.length && !loose.length && <p className="empty">{!live.length ? "No habits yet. Start with one that takes two minutes." : next && !live.some((x) => x.from <= day) ? `Your habits start on ${fmt(next, { weekday: "long", day: "numeric", month: "long" })}.` : "Rest day."}</p>}
       <button type="button" className="text-btn" onClick={() => go("habits")}><Icon name="plus" />Add or change habits</button>
       <GymToday iso={day} today={today} go={go} due={[...wanted, ...loose].includes(gymHabit(h.habits))} />
+      <WeighToday iso={day} today={today} due={[...wanted, ...loose].includes(weighHabit(h.habits))} />
       <Writing key={`j${day}`} label="Journal" rows={4} value={get("Journal")} onChange={(v) => set("Journal", v)} placeholder="How was it, really?" />
       <div className="two">
         <Writing key={`w${day}`} label="Wins" rows={3} value={get("Wins")} onChange={(v) => set("Wins", v)} placeholder="One per line" />

@@ -23,8 +23,8 @@ No personal data belongs in this repository. Your planner lives on your devices 
 | `files/notes/` | Photos and files attached to notes, up to 10 MB each. Photos are made smaller first |
 | `daily/YYYY-MM-DD.md` | Focus, journal, wins and learnings |
 | `reviews/2027-W01.md`, `reviews/2027-01.md` | Weekly and monthly reviews |
-| `goals.json`, `habits.json`, `money.json` | Life goals and 2027 goals, habit stamps, balances, loans, limits and the purchases you add |
-| `gym.json` | Workouts, cardio and the gym and home plans |
+| `goals.json`, `habits.json`, `money.json` | Life goals and 2027 goals, habit stamps, balances, loans, limits, the purchases you add, and “What if?” plans with debt targets (`src/lib/whatif.mjs`) |
+| `gym.json` | Workouts, cardio, the gym and home plans, and weigh-ins with targets (`src/lib/weight.mjs`) |
 | `renewals.json` | What runs out, when, and how early to be reminded |
 | `bond/2027-01.json` | Purchases sent from the Bond app, one file a month. The planner only reads them. The format is in `src/lib/bond.mjs` |
 | `inbox.json` | Quick notes from the Today page, waiting for Claude to read and clear them. The box shows once GitHub is connected |

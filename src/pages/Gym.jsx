@@ -7,6 +7,7 @@ import { BACK, EXERCISES, FRONT, MUSCLES } from "../lib/exercises.mjs";
 import * as G from "../lib/gym.mjs";
 import { Icon, Line, buzz, reduced, slip } from "../bits.jsx";
 import { look } from "../looks/index.js";
+import { Weight } from "../weight.jsx";
 
 const gym = () => json("gym");
 const change = (fn) => setJson("gym", (g) => fn(g) ?? g);
@@ -357,6 +358,7 @@ export function GymRight({ arg, go, today }) {
   const say = (d) => { const x = G.dayOf(g, d); const n = G.setCount(x); return `${fmt(d, { weekday: "short", day: "numeric", month: "long" })}: ${[n && `${n} sets`, G.minutes(x) && `${G.minutes(x)} min cardio`].filter(Boolean).join(", ") || "nothing logged"}`; };
   return (
     <>
+      <Weight iso={iso} today={today} />
       <h2>{w.days.includes(today) ? "This week" : `Week of ${fmt(w.days[0])}`}<small>{w.workouts} of {target} workouts, {w.mins} min cardio</small></h2>
       <div className="gym-week">{w.days.map((d) => {
         const e = G.effort(g, d);
