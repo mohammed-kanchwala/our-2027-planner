@@ -19,12 +19,15 @@ export function Styles() {
       </li>))}</ul>
   );
 }
+export const DayNight = () => (
+  <div className="chips" role="group" aria-label="Day or night">{[["auto", "Match device"], ["light", "Day"], ["dark", "Night"]].map(([k, n]) => <button type="button" key={k} className="chip" aria-pressed={getSettings().theme === k} onClick={() => setSettings({ theme: k })}>{n}</button>)}</div>
+);
 export function Picker({ open, onClose }) {
   const ref = useRef(null);
   useEffect(() => { const d = ref.current; if (open && !d.open) d.showModal(); if (!open && d.open) d.close(); }, [open]);
   return (
     <dialog ref={ref} className="picker" aria-label="Choose a style" onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}>
-      {open && <div><header><h2>Choose a style</h2><button type="button" className="icon-btn" aria-label="Close" onClick={onClose}><Icon name="x" /></button></header><Styles /></div>}
+      {open && <div><header><h2>Choose a style</h2><button type="button" className="icon-btn" aria-label="Close" onClick={onClose}><Icon name="x" /></button></header><DayNight /><Styles /></div>}
     </dialog>
   );
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useStore, isEmpty, getSettings, getSync, syncNow, storage, importFile, readInvite, write } from "./store.js";
-import { look, useLook } from "./looks/index.js";
+import { look, onDeviceTheme, useLook } from "./looks/index.js";
 import { Picker } from "./picker.jsx";
 import { JoinForm } from "./join.jsx";
 import { daySoFar } from "./day.js";
@@ -115,7 +115,9 @@ export default function App() {
   const [opened, setOpened] = useState(() => !isEmpty());
   const [more, setMore] = useState(false);
   const [styles, setStyles] = useState(false);
-  const lk = useLook(getSettings().style);
+  const [, flip] = useState(0);
+  useEffect(() => onDeviceTheme(() => flip((n) => n + 1)), []); // the device changed between day and night
+  const lk = useLook(getSettings().style, getSettings().theme);
   const [today, setToday] = useState(isoDay);
   const book = useRef(null);
   const now = useRef(route);
@@ -156,8 +158,6 @@ export default function App() {
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
   }, [opened]);
-  const theme = getSettings().theme;
-  useEffect(() => { theme === "auto" ? delete document.documentElement.dataset.theme : (document.documentElement.dataset.theme = theme); }, [theme]);
   useEffect(() => { document.title = opened ? `${PAGES[route.page]?.[0] ?? "Join"}, 2027 planner` : "2027 planner"; }, [route.page, opened]);
 
   // replaceState, so an invite's token doesn't stay in the address bar or the history

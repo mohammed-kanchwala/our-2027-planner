@@ -23,7 +23,7 @@ load().then(() => {
   // A shared style link, such as /comic, switches to that style once. The address then goes back to normal.
   const want = document.querySelector('meta[name="look"]')?.content;
   if (want) { setSettings({ style: want }); history.replaceState(null, "", `./${location.hash}`); }
-  useLook(getSettings().style);
+  useLook(getSettings().style, getSettings().theme);
   createRoot(document.getElementById("root")).render(<App />);
   refresh();
 });

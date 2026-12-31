@@ -7,10 +7,6 @@
   --print-face: "Cabin Variable", "Gill Sans", "Trebuchet MS", sans-serif; --pen-face: "Kalam", "Segoe Print", "Bradley Hand", cursive;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --cloth: #10261e; --cloth-deep: #0b1b15; --thread: #3f6353; --paper: #1e2531; --paper-edge: #141a24; --feint: #2c3747; --margin: #7d474c;
-  --ink: #dbe4ff; --print: #b9c3d6; --soft: #94a0b8; --late: #ff948a; --sticky: #d9bd45; --sticky-ink: #2a2405;
-  --career: #6b96e6; --health: #3f9f6c; --money: #c97b35; --family: #d9719f; --faith: #a588e0; --wash: #28313f; color-scheme: dark; } }
 :root[data-theme="dark"] {
   --cloth: #10261e; --cloth-deep: #0b1b15; --thread: #3f6353; --paper: #1e2531; --paper-edge: #141a24; --feint: #2c3747; --margin: #7d474c;
   --ink: #dbe4ff; --print: #b9c3d6; --soft: #94a0b8; --late: #ff948a; --sticky: #d9bd45; --sticky-ink: #2a2405;
@@ -261,3 +257,5 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius
 .status.error, .status.offline { color: #ffd9a8; } .status:hover { text-decoration: underline; } .status.syncing { opacity: .8; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media print { .tabs, .status, .rings, .flip, .new-task { display: none; } }
+
+:root[data-theme="dark"] .cover h1 { color: #6f9a86; }

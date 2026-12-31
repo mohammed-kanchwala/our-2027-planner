@@ -61,7 +61,7 @@ input[type="range"]::-webkit-slider-thumb { appearance: none; width: 30px; heigh
 @media (max-width: 374px) { .date-words h1 { font-size: calc(var(--day, 30px) * .88); } }
 @media (min-width: 900px) {
   .desk { height: 100dvh; min-height: 620px; display: grid; grid-template: auto auto minmax(0, 1fr) 40px / minmax(0, 1fr); } .stage { height: 200px; } .stage.compact { height: 128px; } .book { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); min-height: 0; order: 0; max-width: 1360px; width: 100%; margin: 0 auto; padding: 0 28px; } .page { overflow: auto; min-height: 0; scrollbar-width: thin; }
-  .tabs { display: flex; order: 0; } .desk > .stage { grid-row: 1; } .desk > .tabs { grid-row: 2; } .desk > .book { grid-row: 3; } .desk > .foot { grid-row: 4; } .tab .icon, .tab.more { display: none; } .tab { min-height: 44px; } .foot { max-width: 1360px; width: 100%; margin: 0 auto; padding: 0 28px; color: var(--on-ground); font-size: 14px; } .slip-wrap { bottom: 56px; }
+  .tabs { display: flex; order: 0; } .desk > .stage { grid-row: 1; } .desk > .tabs { grid-row: 2; } .desk > .book { grid-row: 3; } .desk > .foot { grid-row: 4; } .tab .icon, .tab.more { display: none; } .tab { min-height: 44px; white-space: nowrap; } .foot { max-width: 1360px; width: 100%; margin: 0 auto; padding: 0 28px; color: var(--on-ground); font-size: 14px; } .slip-wrap { bottom: 56px; }
 }
 .status:hover { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

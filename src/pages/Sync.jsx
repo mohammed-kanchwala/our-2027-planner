@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { connect, disconnect, exportFile, getSettings, getSync, importFile, pending, setSettings, syncNow } from "../store.js";
 import { slip } from "../bits.jsx";
-import { Styles } from "../picker.jsx";
+import { DayNight, Styles } from "../picker.jsx";
 import { install, useInstall } from "../install.js";
 import { Reminders } from "../reminders.jsx";
 
@@ -107,8 +107,8 @@ export function SyncRight() {
       <h2>Style</h2>
       <Styles />
       {set.style === "synth" && <label className="check"><input type="checkbox" checked={set.sound} onChange={(e) => setSettings({ sound: e.target.checked })} />Play sounds</label>}
-      {set.style === "paper" && <><h2>Paper</h2>
-      <div className="chips" role="group" aria-label="Paper">{[["auto", "Match device"], ["light", "Day"], ["dark", "Night"]].map(([k, n]) => <button type="button" key={k} className="chip" aria-pressed={set.theme === k} onClick={() => setSettings({ theme: k })}>{n}</button>)}</div></>}
+      <h2>Day or night</h2>
+      <DayNight />
       <h2>Planner files</h2>
       <p>Opening a file replaces the pages it contains and leaves the rest alone.</p>
       <div className="btns"><button type="button" className="btn" onClick={save}>Save a backup</button><label className="btn">Open a planner file<input type="file" accept=".json,application/json" onChange={pick} /></label></div>

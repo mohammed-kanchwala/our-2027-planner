@@ -79,7 +79,7 @@ export function HabitsRight({ arg, today }) {
               return <i key={iso} className={`l${c.level} ${iso === today ? "now" : ""}`} title={text(iso)} onPointerEnter={() => setTip(iso)} onClick={() => (one && iso <= today ? stamp(one, iso) : setTip(iso))} />; })}
           </div>))}
       </div>
-      <p className="small tip" aria-live="polite">{tip ? text(tip) : one ? "Tap a past day to stamp it." : "Darker means more of that day’s habits were done."}</p>
+      <p className="small tip" aria-live="polite">{tip ? text(tip) : one ? "Tap a past day to stamp it." : "Stronger colour means more of that day’s habits were done."}</p>
       <h2>Running streaks</h2>
       <table className="plain"><thead><tr><th>Habit</th><th>In a row</th><th>Last 30 days</th></tr></thead><tbody>
         {shown.map((h) => { const span = Array.from({ length: 30 }, (_, i) => addDays(today, -i)).filter((x) => due(h, x) || d.log[x]?.[h.id]); const n = span.filter((x) => d.log[x]?.[h.id]).length;

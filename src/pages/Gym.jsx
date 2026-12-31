@@ -364,7 +364,7 @@ export function GymRight({ arg, go, today }) {
       <table className="plain groups"><thead className="sr"><tr><th>Muscle group</th><th>Sets this week</th></tr></thead><tbody>{G.GROUPS.map((n) => <tr key={n}><th scope="row">{n}</th><td><span className="bar health"><i style={{ width: `${(w.groups[n] / most) * 100}%` }} /></span></td><td>{w.groups[n]} {w.groups[n] === 1 ? "set" : "sets"}</td></tr>)}</tbody></table>
       <h2>Last 12 weeks<small>{run > 0 ? `${run} ${run === 1 ? "week" : "weeks"} in a row at ${target} or more` : `${target} workouts in a week starts a run`}</small></h2>
       <div className="year health heat">{Array.from({ length: 84 }, (_, i) => { const d = addDays(from, i); return d > today ? <i key={d} className="later" /> : <button type="button" key={d} className={`l${[0, 1, 3, 4][G.effort(g, d)]} ${d === today ? "now" : ""}`} title={say(d)} aria-label={say(d)} onClick={() => go("gym", link(d, today))} />; })}</div>
-      <p className="small">One square a day, a column a week. Darker means more done.</p>
+      <p className="small">One square a day, a column a week. Stronger colour means more done.</p>
       {heavy.length > 0 && <><h2>Weights</h2>
         <table className="plain weights"><thead><tr><th>Exercise</th><th>First</th><th>Last</th><th>Best</th></tr></thead><tbody>
           {heavy.map((l) => <tr key={l.id}><td>{l.name}</td><td>{l.first} kg</td><td>{l.last} kg</td><td><b>{l.best} kg</b></td></tr>)}</tbody></table></>}

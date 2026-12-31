@@ -1,6 +1,6 @@
 # 2027 planner
 
-A planner for tasks, notes, goals, habits, money, renewals, documents and a journal. It comes in six styles, has a Together section for joint goals, runs in the browser, works offline, and syncs to a private GitHub repository.
+A planner for tasks, notes, goals, habits, money, renewals, documents and a journal. It comes in six styles, each with a day and a night version that follows the device, has a Together section for joint goals, runs in the browser, works offline, and syncs to a private GitHub repository.
 
 Open it at https://our-2027-planner.mk-planner.workers.dev. It starts empty, and what you write stays on your device unless you turn on sync.
 
