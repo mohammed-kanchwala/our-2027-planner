@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { getSettings, list, read, write } from "../store.js";
 import { noteFile } from "../lib/markdown.mjs";
 import { blocks, check, gist, inline, join, relink, resolve, shelve, split } from "../lib/notes.mjs";
-import { Attach, Attached, FileLink, Picture, attach, dropAll, onlyHere } from "../attached.jsx";
+import { Add, Attached, FileLink, Picture, attach, dropAll, onlyHere } from "../attached.jsx";
 import { isImage } from "../lib/attach.mjs";
 import { Icon, Line, Tick, Writing, slip } from "../bits.jsx";
 
@@ -95,6 +95,7 @@ function Note({ arg, go, text }) {
   const { folder, title } = split(arg);
   const [edit, setEdit] = useState(!text);
   const [naming, setNaming] = useState(false);
+  const [adding, setAdding] = useState(false);
   const all = names();
   const folders = shelve(all).map((s) => s.folder).filter(Boolean);
   const put = (to) => { if (!to || to === arg) return; const f = free(to); write(file(f), relink(text, arg, f)); write(file(arg), null); go("notes", f); };
@@ -109,10 +110,11 @@ function Note({ arg, go, text }) {
       <div className="note-bar">
         <button type="button" className="text-btn to-list" onClick={() => go("notes")}><Icon name="left" />All notes</button>
         <button type="button" className="text-btn" aria-pressed={edit} onClick={() => setEdit(!edit)}><Icon name={edit ? "tasks" : "pen"} />{edit ? "Done" : "Edit"}</button>
-        <Attach note={arg} at={at} onAdded={() => setEdit(false)} />
+        {!edit && <button type="button" className="text-btn" aria-expanded={adding} onClick={() => setAdding(!adding)}><Icon name="clip" />Attach</button>}
         {naming ? <Line autoFocus clearOnSave label="New folder" placeholder="Name the folder" onSave={(t) => { const n = noteFile(t); if (n) move(n); }} />
           : <label>Folder<select value={folder} onChange={(e) => (e.target.value === "\n" ? setNaming(true) : move(e.target.value))}><option value="">None</option>{folders.map((f) => <option key={f}>{f}</option>)}<option value={"\n"}>New folder…</option></select></label>}
       </div>
+      {(edit || adding) && <Add note={arg} at={at} go={go} onAdded={() => { setEdit(false); setAdding(false); }} />}
       {edit ? <div ref={area} onPaste={paste}><Writing bare label="Note" rows={14} value={text} onChange={(v) => write(file(arg), v)} placeholder="Write anything" /><Attached note={arg} text={text} /></div> : <Read text={text} name={arg} go={go} onCheck={(line, on) => write(file(arg), check(text, line, on))} />}
       <button type="button" className="text-btn" onClick={bin}><Icon name="bin" />Delete note</button>
     </>

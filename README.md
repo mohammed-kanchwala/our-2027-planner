@@ -30,6 +30,7 @@ No personal data belongs in this repository. Your planner lives on your devices 
 | `inbox.json` | Quick notes from the Today page, waiting for Claude to read and clear them. The box shows once GitHub is connected |
 | `wishes.json` | Things to buy one day: need or like, a rough price, and the prices found at each shop |
 | `documents.json` | A list of documents, each with a link to the file in Google Drive. Never the file, or its number |
+| `drive.json` | The Google client ID that lets notes save files to Google Drive. It isn’t a secret. The hour-long permission Google gives is never saved |
 | `files.json` | Optional: the name, folder and link of every file in Google Drive, for the search on the Documents page. A script makes it, and the app only reads it |
 
 `tasks.md`, `notes/` and `daily/` match the earlier Life OS app, so those files can be copied straight in.
@@ -43,6 +44,10 @@ Cloudflare Workers watches `main`. Each push runs the tests, builds the site and
 `paper`, `arcade`, `comic`, `fruit-stand`, `toy-synth` and `aquarium`. Each has its own page after a build, so `/comic` opens an empty planner in that style. The style is a setting on each device. Each lives in `src/looks/`.
 
 Set `SITE=https://your-address` when building to add preview pictures to shared links. The host needs to serve `/comic` from `comic.html`, as Cloudflare does.
+
+## Files in Google Drive
+
+A note can keep a photo or file in the planner, or save it to a folder called 2027 planner in Google Drive and keep its link. The steps are in Settings, under Google Drive. It asks only for `drive.file`, so it can see the files it adds and nothing else. Google sends people back to `/drive`, which is `public/drive.html`.
 
 ## Joint goals
 

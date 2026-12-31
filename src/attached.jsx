@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { filesChanged, getSync, list, read, urlFor, write } from "./store.js";
 import { GRACE, drop, keep, shrink } from "./files.js";
 import { attached, attachLink, attachPath, detach, insert, isImage, opensAs } from "./lib/attach.mjs";
+import { driveLink, home, upload } from "./lib/drive.mjs";
+import { canDrive, driveOn, forget, openSignIn, signIn, stopSignIn, token } from "./google.jsx";
 import { newId } from "./lib/markdown.mjs";
 import { isoDay } from "./lib/dates.mjs";
 import { Icon, slip } from "./bits.jsx";
@@ -18,7 +20,7 @@ export async function attach(note, chosen, at) {
       const path = attachPath(name, isoDay(), newId());
       await keep(path, blob);
       links.push(attachLink(note, path, name));
-    } catch (e) { no.push(e.message === "too big" ? `${f.name} is over 10 MB. Keep it in Google Drive and paste its link here.` : e.message); }
+    } catch (e) { no.push(e.message === "too big" ? `${f.name} is over 10 MB. Add it with the Google Drive button instead.` : e.message); }
   }
   if (links.length) { const now = read(file(note)) ?? ""; write(file(note), insert(now, links, Math.min(at ?? now.length, now.length))); filesChanged(); }
   if (no.length) slip(no[0]);
@@ -65,11 +67,55 @@ export function Picture({ path, name }) {
   );
 }
 
-export function Attach({ note, at, onAdded }) {
-  const pick = useRef(null);
-  const [busy, set] = useState(false);
-  const add = async (e) => { const l = [...e.target.files]; e.target.value = ""; if (!l.length) return; set(true); if (await attach(note, l, at())) onAdded(); set(false); };
-  return <><button type="button" className="text-btn" disabled={busy} onClick={() => pick.current.click()}><Icon name="clip" />{busy ? "Adding" : "Attach"}</button><input ref={pick} type="file" multiple hidden aria-label="Choose files" onChange={add} /></>;
+/** Three ways to add to a note: a photo, a file, or a file kept in Google Drive with its link here. */
+export function Add({ note, at, go, onAdded }) {
+  const [photo, any, big] = [useRef(null), useRef(null), useRef(null)];
+  const [step, set] = useState(""); // "", "adding", "link", "sign" or "sending"
+  const [error, setError] = useState("");
+  const live = useRef(true);
+  useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
+  const chosen = (e) => { const l = [...e.target.files]; e.target.value = ""; return l; };
+  const add = async (e) => { const l = chosen(e); if (!l.length) return; set("adding"); if (await attach(note, l, at())) onAdded(); if (live.current) set(""); };
+  const toDrive = async (e) => {
+    const l = chosen(e);
+    if (!l.length) return;
+    const spot = at();
+    const say = (s, m = "") => { if (live.current) { set(s); setError(m); } else if (m) slip(m); };
+    const links = [];
+    let failed = "";
+    try {
+      const enter = async () => { say("sign"); const t = await signIn(); say("sending"); return t; };
+      say("sending");
+      let t = token() ?? await enter();
+      const again = async (fn) => { try { return await fn(t); } catch (err) { if (err.code !== "again") throw err; forget(); t = await enter(); return fn(t); } };
+      const folder = await again((k) => home(k));
+      for (const f of l) links.push(driveLink(f.name, await again((k) => upload(k, folder, f))));
+    } catch (err) { if (err.message !== "stopped") failed = err.message; }
+    say("", failed);
+    if (!links.length) return;
+    const now = read(file(note));
+    if (now === null) return slip("Saved to Google Drive, but this note has moved, so the link isn’t in it");
+    write(file(note), insert(now, links, Math.min(spot ?? now.length, now.length)));
+    if (!failed) { slip(links.length > 1 ? `${links.length} files saved to Google Drive` : "Saved to Google Drive"); onAdded(); }
+  };
+  const busy = ["adding", "sign", "sending"].includes(step);
+  return (
+    <div className="add">
+      <div className="add-row" role="group" aria-label="Add to this note">
+        <button type="button" className="btn" disabled={busy} onClick={() => photo.current.click()}><Icon name="photo" />Photo</button>
+        <button type="button" className="btn" disabled={busy} onClick={() => any.current.click()}><Icon name="clip" />File</button>
+        {canDrive && <button type="button" className="btn" disabled={busy} aria-expanded={step === "link"} onClick={() => { setError(""); driveOn() ? big.current.click() : set(step === "link" ? "" : "link"); }}><Icon name="drive" />Google Drive</button>}
+      </div>
+      <input ref={photo} type="file" accept="image/*" multiple hidden aria-label="Choose photos" onChange={add} />
+      <input ref={any} type="file" multiple hidden aria-label="Choose files" onChange={add} />
+      <input ref={big} type="file" multiple hidden aria-label="Choose files for Google Drive" onChange={toDrive} />
+      {step === "adding" && <p role="status">Adding</p>}
+      {step === "sending" && <p role="status">Saving to Google Drive. Keep the planner open.</p>}
+      {step === "sign" && <div role="status"><p>Sign in to Google in the window that opened, then come back here.</p><div className="btns"><button type="button" className="btn main" onClick={openSignIn}>Open Google sign-in</button><button type="button" className="btn" onClick={stopSignIn}>Cancel</button></div></div>}
+      {step === "link" && <div role="status"><p>Link your Google Drive first. It takes about ten minutes, once, and covers every device you sync.</p><div className="btns"><button type="button" className="btn main" onClick={() => { go("sync"); setTimeout(() => document.getElementById("google-drive")?.scrollIntoView(), 700); }}>Set up Google Drive</button></div></div>}
+      {error && <p className="error" role="alert">{error}</p>}
+    </div>
+  );
 }
 
 /** While editing: what's attached, each with a way to remove it. */

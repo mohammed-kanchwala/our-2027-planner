@@ -4,6 +4,7 @@ import { slip } from "../bits.jsx";
 import { DayNight, Styles } from "../picker.jsx";
 import { install, useInstall } from "../install.js";
 import { Reminders } from "../reminders.jsx";
+import { DriveSetup } from "../google.jsx";
 
 const time = (t) => new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 export function syncText(s) {
@@ -55,6 +56,7 @@ export function SyncLeft() {
       {s.state === "error" || s.state === "offline" ? <p className="error" role="alert">{s.message}</p> : <p role="status">{syncText(s)}.</p>}
       <button type="button" className="btn main" onClick={() => syncNow(true)}>Sync now</button>
       <Reminders />
+      <DriveSetup />
       <Install synced />
       <h2>Replace the token</h2>
       <form className="form" onSubmit={(e) => { e.preventDefault(); connect({ repo: set.repo, token: f.token, device: set.device }).then(() => setF({ ...f, token: "" })); }}>
@@ -82,6 +84,7 @@ export function SyncLeft() {
         <button type="submit" className="btn main" disabled={busy}>{busy ? "Connecting" : "Connect"}</button>
       </form>
       <p className="small">The token is stored in this browser. Don’t connect on a shared computer.</p>
+      <DriveSetup />
       <Install />
     </>
   );

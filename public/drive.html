@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Google Drive</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<style>body { font: 18px/1.5 system-ui, sans-serif; max-width: 34ch; margin: 20vh auto; padding: 0 20px; background: #1d4538; color: #fff; }</style>
+<h1>Go back to your planner</h1><p>You can close this window.</p>
+<script>
+  // Google sends people here after they sign in. The answer goes to the planner on this device, and nowhere else.
+  const answer = Object.fromEntries(new URLSearchParams(location.hash.slice(1) || location.search));
+  history.replaceState(null, "", location.pathname);
+  if (answer.state) { const c = new BroadcastChannel("planner-2027-google"); c.postMessage(answer); setTimeout(() => { c.close(); close(); }, 300); }
+</script></html>
