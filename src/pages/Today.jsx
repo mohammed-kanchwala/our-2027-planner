@@ -2,7 +2,7 @@ import { useState } from "react";
 import { tasks, json, sections, setSections, setJson, list } from "../store.js";
 import { section, withSection, isTask } from "../lib/markdown.mjs";
 import { addDays, addMonths, daysBetween, daysInMonth, fmt, isIso, pad, weekday, isoWeek, monday } from "../lib/dates.mjs";
-import { due, streak } from "../lib/habits.mjs";
+import { asked, byPart, canTick, offered, PARTS, streak, weekCount } from "../lib/habits.mjs";
 import { gbp, latest } from "../lib/money.mjs";
 import { away, pressing, show, state } from "../lib/renewals.mjs";
 import { Icon, Line, Mark, Ring, Writing, buzz } from "../bits.jsx";
@@ -28,11 +28,11 @@ export function stamp(h, iso) {
 }
 const tilt = (s) => ([...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 25) - 12;
 
-export function Stamp({ h, iso, on, small }) {
+export function Stamp({ h, iso, on, small, locked }) {
   const [hit, setHit] = useState(false);
   const Art = look().StampArt;
   return (
-    <button type="button" className={`stamp ${h.area} ${on ? "on" : ""} ${hit ? "hit" : ""} ${small ? "small" : ""}`} aria-pressed={!!on} aria-label={h.name} style={{ "--tilt": `${tilt(h.id + iso)}deg` }}
+    <button type="button" className={`stamp ${h.area} ${on ? "on" : ""} ${hit ? "hit" : ""} ${small ? "small" : ""}`} disabled={locked} aria-pressed={!!on} aria-label={h.name} style={{ "--tilt": `${tilt(h.id + iso)}deg` }}
       data-h={h.id} onClick={(e) => { if (!on) buzz([12, 30, 6]); look().cheer?.(on ? "unstamp" : "stamp", e.currentTarget, h); setHit(!on); stamp(h, iso); }}>
       <span>{Art ? <Art h={h} on={!!on} small={small} /> : <Mark name={h.mark} />}</span>
     </button>
@@ -77,7 +77,7 @@ export function TodayLeft({ arg, go, today }) {
   const late = day === today ? all.filter((t) => !t.done && t.due && t.due < today) : [];
   const mine = all.filter((t) => t.due === day || (t.done && t.on === day && t.due !== day));
   const h = json("habits");
-  const wanted = h.habits.filter((x) => !x.archived && due(x, day));
+  const wanted = h.habits.filter((x) => !x.archived && asked(x, h.log, day));
   const full = wanted.length > 0 && wanted.every((x) => h.log[day]?.[x.id]);
   return (
     <>
@@ -137,15 +137,27 @@ export function TodayRight({ arg, go, today }) {
   const day = isIso(arg) ? arg : today;
   const [get, set] = useDay(day);
   const h = json("habits");
-  const wanted = h.habits.filter((x) => !x.archived && due(x, day));
+  const live = h.habits.filter((x) => !x.archived);
+  const wanted = live.filter((x) => asked(x, h.log, day));
+  const loose = live.filter((x) => offered(x, h.log, day));
+  const groups = byPart(wanted.filter((x) => !x.times));
   const left = wanted.filter((x) => !h.log[day]?.[x.id]).length;
+  const next = live.map((x) => x.from).filter((x) => x > day).sort()[0];
+  const list = (l) => <ul className="stamps">{l.map((x) => {
+    const on = h.log[day]?.[x.id];
+    const n = streak(x, h.log, day);
+    return <li key={x.id}><Stamp key={day} h={x} iso={day} on={on} locked={!canTick(x, h.log, day, today)} /><span>{x.name}</span>{x.cue && <small>After I {x.cue}</small>}
+      <small>{x.times ? `${weekCount(x, h.log, day)} of ${x.times} this week${!on && wanted.includes(x) ? ", needed today" : ""}` : n > 1 ? `${n} in a row` : ""}</small></li>; })}</ul>;
   return (
     <>
       <h2>Habits{wanted.length > 0 && <small>{left ? `${left} to stamp` : "All stamped"}</small>}</h2>
-      {wanted.length ? (
-        <ul className="stamps">{wanted.map((x) => { const n = streak(x, h.log, day); return <li key={x.id}><Stamp key={day} h={x} iso={day} on={h.log[day]?.[x.id]} /><span>{x.name}</span><small>{n > 1 ? `${n} in a row` : ""}</small></li>; })}</ul>
-      ) : <p className="empty">{day < today || !h.habits.length ? "No habits set for this day." : "Rest day."} <button type="button" className="link" onClick={() => go("habits")}>Set up habits</button></p>}
-      <GymToday iso={day} today={today} go={go} due={wanted.some((x) => x === gymHabit(h.habits))} />
+      <div className={groups.length > 1 || loose.length > 0 ? "parts" : ""}>
+      {groups.map(([p, l]) => <div key={p ?? "any"}>{(groups.length > 1 || p) && <h3 className="part">{PARTS[p] ?? "Any time"}</h3>}{list(l)}</div>)}
+      {loose.length > 0 && <div><h3 className="part">Any day this week</h3>{list(loose)}</div>}
+      </div>
+      {!wanted.length && !loose.length && <p className="empty">{!live.length ? "No habits yet. Start with one that takes two minutes." : next && !live.some((x) => x.from <= day) ? `Your habits start on ${fmt(next, { weekday: "long", day: "numeric", month: "long" })}.` : "Rest day."}</p>}
+      <button type="button" className="text-btn" onClick={() => go("habits")}><Icon name="plus" />Add or change habits</button>
+      <GymToday iso={day} today={today} go={go} due={[...wanted, ...loose].includes(gymHabit(h.habits))} />
       <Writing key={`j${day}`} label="Journal" rows={4} value={get("Journal")} onChange={(v) => set("Journal", v)} placeholder="How was it, really?" />
       <div className="two">
         <Writing key={`w${day}`} label="Wins" rows={3} value={get("Wins")} onChange={(v) => set("Wins", v)} placeholder="One per line" />

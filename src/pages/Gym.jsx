@@ -346,7 +346,8 @@ export function GymRight({ arg, go, today }) {
   const g = gym();
   const iso = isIso(arg) && arg <= today ? arg : today;
   const [all, setAll] = useState(false);
-  const target = G.gymHabit(json("habits").habits)?.days?.length || 3;
+  const habit = G.gymHabit(json("habits").habits);
+  const target = habit?.times || habit?.days?.length || 3;
   const w = G.weekStats(g, iso);
   const run = G.weeksRunning(g, today, target);
   const most = Math.max(9, ...Object.values(w.groups));

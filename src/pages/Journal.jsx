@@ -1,7 +1,7 @@
 import { json, list, read, sections, setSections, tasks } from "../store.js";
 import { bullets, isTask, parseSections, section, withSection } from "../lib/markdown.mjs";
 import { addDays, addMonths, daysInMonth, fmt, isIso, monday, pad, weekKey } from "../lib/dates.mjs";
-import { due } from "../lib/habits.mjs";
+import { kept } from "../lib/habits.mjs";
 import { Icon, Writing } from "../bits.jsx";
 
 const WEEK = ["What went well", "What got in the way", "What I learned", "What matters next week"];
@@ -36,9 +36,7 @@ export function JournalRight({ arg, go, today }) {
   const s = sections(path);
   const h = json("habits");
   const span = []; for (let d = start; d <= end; d = addDays(d, 1)) span.push(d);
-  const past = span.filter((d) => d <= today);
-  const wanted = past.reduce((n, d) => n + h.habits.filter((x) => !x.archived && due(x, d)).length, 0);
-  const did = past.reduce((n, d) => n + Object.keys(h.log[d] ?? {}).length, 0);
+  const [did, wanted] = h.habits.reduce(([a, b], x) => { const k = kept(x, h.log, start, end, today); return [a + k.did, b + k.of]; }, [0, 0]);
   const done = tasks().filter((t) => isTask(t) && t.done && t.on >= start && t.on <= end);
   const wins = span.flatMap((d) => bullets(section(parseSections(read(`daily/${d}.md`) ?? ""), "Wins")));
   const move = (n) => go("journal", isMonth ? `m-${addMonths(arg.slice(2), n)}` : `w-${addDays(start, n * 7)}`);
@@ -49,7 +47,7 @@ export function JournalRight({ arg, go, today }) {
         <h2>{isMonth ? fmt(start, { month: "long", year: "numeric" }) : `${fmt(start)} to ${fmt(end)}`}</h2>
         <button type="button" aria-label={isMonth ? "Next month" : "Next week"} onClick={() => move(1)}><Icon name="right" /></button>
       </div>
-      <p className="facts">You finished {done.length} {done.length === 1 ? "task" : "tasks"} and stamped {did} of {Math.max(wanted, did)} habits{wins.length ? ". Your wins:" : "."}</p>
+      <p className="facts">You finished {done.length} {done.length === 1 ? "task" : "tasks"} and stamped {did} of {wanted} habits{wins.length ? ". Your wins:" : "."}</p>
       {wins.length > 0 && <ul className="wins pen">{wins.map((w, i) => <li key={i}>{w}</li>)}</ul>}
       {prompts.map((p) => <Writing key={path + p} label={p} rows={3} value={section(s, p)} onChange={(v) => setSections(path, withSection(sections(path), p, v, prompts))} />)}
     </>

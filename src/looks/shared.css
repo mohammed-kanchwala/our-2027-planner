@@ -110,3 +110,16 @@
 @media (prefers-reduced-motion: reduce) { .left-head .icon { transition: none; } }
 .runs.wish { padding-left: 0; } .runs.wish::before { display: none; } .offers li { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: center; gap: 0 10px; min-height: 48px; line-height: 22px; } .offers span { overflow-wrap: anywhere; color: var(--ink); } .offers small { display: block; color: var(--soft); } .offers b { font-variant-numeric: tabular-nums; color: var(--ink); } .on-wishes .says { line-height: 24px; color: var(--ink); margin: 4px 0 12px; }
 [data-style="paper"] .offers li { min-height: 64px; line-height: 32px; } [data-style="paper"] .offers small { line-height: 32px; margin-top: -6px; margin-bottom: 6px; } [data-style="paper"].on-wishes .says, [data-style="paper"] .on-wishes .says { line-height: 32px; margin: 0; }
+
+/* Habits */
+.part { font-size: 15px; font-weight: 650; line-height: 20px; color: var(--soft); margin: 14px 0 6px; } [data-style="arcade"] .part { font-size: 19px; } [data-style="paper"] .part { line-height: 32px; margin: 0; }
+.parts { display: flex; flex-wrap: wrap; column-gap: 14px; } .parts .stamps { display: flex; flex-wrap: wrap; margin-bottom: 6px; } .parts li { width: 104px; } .stamps small { line-height: 17px; }
+.stamp:disabled { opacity: .45; cursor: default; pointer-events: none; }
+.habit-name .line { min-width: 0; flex: 1; } .habit-name .link { flex: none; } .habit-about { margin: 0 0 4px; line-height: 18px; } [data-style="paper"] .habit-about { line-height: 32px; margin: 0; }
+.slot { display: block; } [data-style="paper"] .slot:not(.rest) { transform: scale(.4); border: 5px solid var(--soft); opacity: .6; } .plain td:not(:first-child) { white-space: nowrap; } .slot.rest { cursor: default; }
+.year-row i.rest { opacity: .35; }
+.options > .small { margin: 10px 0 0; } [data-style="paper"] .options > .small { margin: 0; line-height: 32px; }
+.cue { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: baseline; margin-top: 8px; } .habit-acts { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 8px; }
+.add-habit { margin-bottom: 18px; } .add-habit .new-task { margin-bottom: 4px; } .add-habit .btn { margin-top: 8px; }
+.ideas summary { cursor: pointer; min-height: 40px; line-height: 40px; color: var(--print); text-decoration: underline; text-underline-offset: 3px; } .ideas li button:not(.link) { display: flex; gap: 12px; align-items: center; width: 100%; min-height: 52px; padding: 4px 0; text-align: left; line-height: 20px; } .ideas li b, .ideas li small { display: block; } .ideas li b { color: var(--ink); font-weight: 600; } .ideas li .icon { flex: none; color: var(--soft); }
+.ideas .away { display: flex; gap: 16px; align-items: center; min-height: 40px; } .ideas .away span { flex: 1; min-width: 0; } .ideas .link { min-height: 40px; }
