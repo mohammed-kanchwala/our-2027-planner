@@ -1,16 +1,29 @@
 import { useState } from "react";
-import { json, setJson } from "../store.js";
+import { getSettings, getShared, json, setJson } from "../store.js";
 import { newId } from "../lib/markdown.mjs";
 import { daysBetween, fmt, isIso, isoDay } from "../lib/dates.mjs";
 import { TYPES, gbp, num } from "../lib/money.mjs";
-import { GROUPS, NEEDS, best, bought, cost, monthsOf, shopOf, waiting, webLink } from "../lib/wishes.mjs";
+import { GROUPS, NEEDS, OURS, best, bought, cost, monthsOf, shopOf, together, waiting, webLink } from "../lib/wishes.mjs";
 import { Icon, Line, Writing, slip } from "../bits.jsx";
 import { Fact, useReveal } from "../facts.jsx";
 import { Verdict, bondOn, useLeft } from "../bond.jsx";
 import { pounds } from "./Purchases.jsx";
 
-const items = () => json("wishes").items;
-const edit = (id, fn) => setJson("wishes", (d) => { const w = d.items.find((x) => x.id === id); if (w) fn(w); return d; });
+/* Your own wishes are in wishes.json. Shared ones travel with the joint goals in together.json, so nothing else can go with them. */
+const ours = () => json("together").wishes ?? [];
+const items = () => together(json("wishes").items, ours());
+const change = (shared, fn) => (shared ? setJson("together", (d) => ({ ...d, wishes: fn(d.wishes ?? []) })) : setJson("wishes", (d) => ({ ...d, items: fn(d.items) })));
+const isOurs = (id) => ours().some((x) => x.id === id);
+const edit = (id, fn) => change(isOurs(id), (l) => { const w = l.find((x) => x.id === id); if (w) fn(w); return l; });
+const take = (id) => { for (const s of [true, false]) if ((s ? ours() : json("wishes").items).some((x) => x.id === id)) change(s, (l) => l.filter((x) => x.id !== id)); };
+const give = ({ shared, ...w }, to) => change(to, (l) => (l.some((x) => x.id === w.id) ? l : [...l, { ...w, ...(to && !w.by && { by: me()?.id }) }]));
+const move = (w, to) => { take(w.id); give(w, to); };
+const me = () => getSettings().me;
+const sharing = () => !!(getSettings().together && me());
+const who = (id) => json("together").people.find((p) => p.id === id)?.name;
+const other = (id) => (id && id !== me()?.id ? who(id) : null);
+/** The one you share with, by name when there's only one. */
+const them = () => { const l = json("together").people.filter((p) => p.id !== me()?.id); return l.length === 1 ? l[0].name : ""; };
 const put = (id, k) => (v) => edit(id, (w) => { if (v) w[k] = v; else delete w[k]; });
 const day = (iso) => fmt(iso, { day: "numeric", month: "long" });
 const since = (w, today) => { const n = isIso(w.added) ? daysBetween(w.added, today) : 0; return n < 1 ? "added today" : n === 1 ? "added yesterday" : `on the list for ${n} days`; };
@@ -21,21 +34,27 @@ function Row({ w, arg, go, today }) {
   return (
     <li><button type="button" className="runs wish" aria-current={w.id === arg ? "true" : undefined} onClick={() => go("wishes", w.id)}>
       <span className="pen">{w.title}</span><b>{w.got ? (w.got.price ? pounds(w.got.price) : "") : c ? pounds(c) : "No price"}</b>
-      <small>{w.got ? `bought on ${day(w.got.on)}` : since(w, today)}</small><small>{!w.got && (o ? `at ${o.shop}` : c ? "a guess" : "")}</small>
+      <small>{[w.got ? `bought${other(w.got.by) ? ` by ${other(w.got.by)}` : ""} on ${day(w.got.on)}` : since(w, today), !w.got && w.shared && other(w.by) && `from ${other(w.by)}`, !w.shared && sharing() && "only you see it"].filter(Boolean).join(", ")}</small><small>{!w.got && (o ? `at ${o.shop}` : c ? "a guess" : "")}</small>
     </button></li>
   );
 }
 
 export function WishesLeft({ arg, go, today }) {
   const [old, setOld] = useState(false);
+  const [secret, setSecret] = useState(false);
+  const on = sharing();
+  const s = getShared();
   const all = items();
   const done = bought(all);
-  const add = (title) => { const id = newId(); setJson("wishes", (d) => { d.items.push({ id, title, added: isoDay() }); return d; }); go("wishes", id); };
+  const lone = all.filter((w) => !w.shared && !w.got);
+  const add = (title) => { const id = newId(); give({ id, title, added: isoDay() }, on && !secret); go("wishes", id); };
   const list = (l) => <ul className="run-list">{l.map((w) => <Row key={w.id} w={w} arg={arg} go={go} today={today} />)}</ul>;
   return (
     <>
       <h1>Wish list</h1>
       <div className="new-task"><Icon name="plus" /><Line data-new clearOnSave label="New wish" placeholder="Add something you want to buy" onSave={add} /></div>
+      {on && <div className="chips" role="group" aria-label="Who sees what you add">{[[false, "On our list"], [true, "Only for me"]].map(([k, n]) => <button type="button" className="chip" key={n} aria-pressed={secret === k} onClick={() => setSecret(k)}>{n}</button>)}</div>}
+      {on && s.state === "error" && <p className="error" role="alert">{s.message}</p>}
       {!all.length && <p className="empty">Put it here instead of buying it straight away. Come back later, decide if you need it, and compare prices.</p>}
       {GROUPS.map(([k, name]) => {
         const l = waiting(all, k);
@@ -44,6 +63,8 @@ export function WishesLeft({ arg, go, today }) {
       })}
       {done.length > 0 && <button type="button" className="text-btn" aria-expanded={old} onClick={() => setOld(!old)}>{old ? "Hide what you bought" : `Show what you bought (${done.length})`}</button>}
       {old && list(done)}
+      {!on && <button type="button" className="text-btn" onClick={() => go("together", "invite")}><Icon name="plus" />Share this list with someone</button>}
+      {on && lone.length > 0 && !ours().length && <button type="button" className="text-btn" onClick={() => { const l = lone; l.forEach((w) => move(w, true)); slip("Now on your shared list", () => l.forEach((w) => move(w, false))); }}><Icon name="plus" />{lone.length === 1 ? "Share the one already here" : `Share the ${lone.length} already here`}</button>}
     </>
   );
 }
@@ -72,23 +93,25 @@ function Wish({ w, go, today }) {
   useReveal(w.id);
   const m = json("money");
   const names = m.spending?.labels ?? TYPES;
-  const bin = () => { setJson("wishes", (d) => ({ ...d, items: d.items.filter((x) => x.id !== w.id) })); go("wishes"); slip(`${w.title} taken off the list`, () => { setJson("wishes", (d) => { if (!d.items.some((x) => x.id === w.id)) d.items.push(w); return d; }); go("wishes", w.id); }); };
-  const got = () => { const price = cost(w); edit(w.id, (x) => { x.got = { on: isoDay(), ...(price && { price }) }; }); slip("Marked as bought", () => edit(w.id, (x) => { delete x.got; })); };
+  const bin = () => { take(w.id); go("wishes"); slip(`${w.title} taken off the list`, () => { give(w, !!w.shared); go("wishes", w.id); }); };
+  const theirs = other(w.got?.by);
+  const got = () => { const price = cost(w); edit(w.id, (x) => { x.got = { on: isoDay(), ...(price && { price }), ...(w.shared && me() && { by: me().id }) }; }); slip("Marked as bought", () => edit(w.id, (x) => { delete x.got; })); };
   return (
     <>
       <Line className="note-title" value={w.title} label="What you want" onSave={(t) => edit(w.id, (x) => { x.title = t; })} />
       <div className="note-bar"><button type="button" className="text-btn to-list" onClick={() => go("wishes")}><Icon name="left" />Wish list</button></div>
       {w.got ? <>
-        <p>Bought on {day(w.got.on)}{w.got.price ? ` for ${pounds(w.got.price)}` : ""}. Add the purchase {bondOn() ? "in Bond" : "under Money"} too, so it counts in your month.</p>
+        <p>Bought{theirs ? ` by ${theirs}` : ""} on {day(w.got.on)}{w.got.price ? ` for ${pounds(w.got.price)}` : ""}.{!theirs && ` Add the purchase ${bondOn() ? "in Bond" : "under Money"} too, so it counts in your month.`}</p>
         <button type="button" className="btn" onClick={() => edit(w.id, (x) => { delete x.got; })}>Put it back on the list</button>
       </> : <Fits w={w} today={today} />}
       <div className="facts">
-        {!w.got && <div><span>Do I need it?</span><div className="chips" role="group" aria-label="Do I need it?">{NEEDS.map(([k, n]) => <button type="button" className="chip" key={k} aria-pressed={w.need === k} onClick={() => put(w.id, "need")(w.need === k ? "" : k)}>{n}</button>)}</div></div>}
-        <Fact label="My guess" inputMode="decimal" placeholder="£, roughly" value={w.price ? String(w.price) : ""} onSave={(t) => put(w.id, "price")(num(t))} />
+        {!w.got && <div><span>{w.shared ? "Need it?" : "Do I need it?"}</span><div className="chips" role="group" aria-label="Do I need it?">{(w.shared ? OURS : NEEDS).map(([k, n]) => <button type="button" className="chip" key={k} aria-pressed={w.need === k} onClick={() => put(w.id, "need")(w.need === k ? "" : k)}>{n}</button>)}</div></div>}
+        {sharing() && <div><span>Who sees it</span><div className="chips" role="group" aria-label="Who sees it">{[[true, them() ? `Me and ${them()}` : "All of us"], [false, "Only me"]].map(([k, n]) => <button type="button" className="chip" key={n} aria-pressed={!!w.shared === k} onClick={() => { if (!!w.shared !== k) move(w, k); }}>{n}</button>)}</div></div>}
+        <Fact label={w.shared ? "Our guess" : "My guess"} inputMode="decimal" placeholder="£, roughly" value={w.price ? String(w.price) : ""} onSave={(t) => put(w.id, "price")(num(t))} />
         <label><span>Type</span><select value={w.type ?? ""} onChange={(e) => put(w.id, "type")(e.target.value)}><option value="">Choose</option>{Object.entries(names).filter(([k]) => k !== "unknown").map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
       </div>
       <Offers w={w} />
-      <Writing label="Why I want it" rows={2} value={w.note ?? ""} onChange={put(w.id, "note")} placeholder="Size, colour, what it replaces" />
+      <Writing label={w.shared ? "Why we want it" : "Why I want it"} rows={2} value={w.note ?? ""} onChange={put(w.id, "note")} placeholder="Size, colour, what it replaces" />
       {!w.got && <div className="btns"><button type="button" className="btn main" onClick={got}>I bought it</button><button type="button" className="btn" onClick={bin}>I don’t need it</button></div>}
       {w.got && <button type="button" className="text-btn" onClick={bin}><Icon name="bin" />Delete</button>}
     </>

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { best, bought, cost, monthsOf, shopOf, waiting, webLink } from "../src/lib/wishes.mjs";
+import { best, bought, cost, monthsOf, shopOf, together, waiting, webLink } from "../src/lib/wishes.mjs";
 import { mergeFile } from "../src/lib/merge.mjs";
 import { MANAGED } from "../src/lib/github.mjs";
 
@@ -25,4 +25,15 @@ test("prices added on two devices are both kept", () => {
   const f = (offers, more = {}) => JSON.stringify({ items: [{ id: "w", title: "Coat", offers, ...more }] });
   const m = JSON.parse(mergeFile("wishes.json", f([offer("a", 9)]), f([offer("a", 9), offer("b", 8)], { need: "need" }), f([offer("a", 9), offer("c", 7)]))).items[0];
   assert.deepEqual(m.offers.map((o) => o.id).sort(), ["a", "b", "c"]); assert.equal(m.need, "need");
+});
+test("your own and shared wishes read as one list, without doubles", () => {
+  const l = together([{ id: "a" }, { id: "b" }], [{ id: "b" }, { id: "c" }]);
+  assert.deepEqual(l.map((w) => [w.id, !!w.shared]), [["b", true], ["c", true], ["a", false]]); assert.deepEqual(together([], undefined), []);
+});
+test("both people can add and remove on the shared list, even before either file had one", () => {
+  const f = (wishes) => JSON.stringify({ people: [], goals: [], ...(wishes && { wishes }) });
+  const ids = (s) => JSON.parse(s).wishes.map((w) => w.id).sort();
+  assert.deepEqual(ids(mergeFile("together.json", f(), f([{ id: "a" }]), f([{ id: "b" }]))), ["a", "b"]);
+  assert.deepEqual(ids(mergeFile("together.json", f([{ id: "a" }, { id: "b" }]), f([{ id: "a" }]), f([{ id: "a" }, { id: "b" }, { id: "c" }]))), ["a", "c"]);
+  assert.equal(MANAGED.test("together.json"), false);
 });

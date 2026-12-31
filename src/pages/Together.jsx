@@ -43,7 +43,7 @@ export function TogetherLeft({ arg, go, today }) {
   if (!me) return (
     <>
       <h1>Together</h1>
-      <p>Goals you share with someone. You each keep your own planner, and only what’s on this page is shared.</p>
+      <p>Goals and a wish list you share with someone. You each keep your own planner, and only what’s on this page is shared.</p>
       <form className="form" onSubmit={(e) => { e.preventDefault(); const n = new FormData(e.currentTarget).get("name").trim(); if (n) meet(n); }}>
         <label>Your name<input name="name" maxLength={30} autoComplete="given-name" required /></label>
         <button type="submit" className="btn main">Start sharing goals</button>
@@ -64,6 +64,7 @@ export function TogetherLeft({ arg, go, today }) {
           <li key={g.id}><button type="button" aria-current={arg === g.id ? "true" : undefined} onClick={() => go("together", arg === g.id ? "" : g.id)}>
             <span className="pen">{g.title}</span><span className="bar both" role="img" aria-label={said(g, d.people, today)}><i style={{ width: `${share(g, d.people, today) * 100}%` }} /></span><small className="said">{said(g, d.people, today)}</small></button></li>))}
       </ul>
+      {getSettings().together && <button type="button" className="text-btn" onClick={() => go("wishes")}><Icon name="star" />Our wish list</button>}
       {!d.goals.length && <p className="empty">Nothing yet. Add your own, or start from an idea.</p>}
       <div className="new-task"><Icon name="plus" /><Line data-new clearOnSave label="New joint goal" placeholder="Name a goal for us both" onSave={(title) => go("together", create({ title, kind, ...(kind === "count" ? { target: 100, unit: "" } : kind === "weekly" ? { times: 3 } : {}) }))} /></div>
       <div className="chips" role="group" aria-label="Kind of goal">{Object.entries(KINDS).map(([k, n]) => <button type="button" key={k} className="chip" aria-pressed={kind === k} onClick={() => setKind(k)}>{n}</button>)}</div>
@@ -103,12 +104,12 @@ function Sharing({ go }) {
   if (set.together) return (
     <>
       <h2>Invite someone</h2>
-      <p>They open the link, type their name, and your joint goals appear in a planner of their own. They don’t need a GitHub account.</p>
+      <p>They open the link, type their name, and your joint goals and shared wish list appear in a planner of their own. They don’t need a GitHub account.</p>
       {!link ? <button type="button" className="btn main" disabled={busy} onClick={() => run(async () => setLink(await makeInvite()))}>{busy ? "Checking" : "Create invite"}</button>
         : <><input className="invite" readOnly aria-label="Invite link" value={link} onFocus={(e) => e.target.select()} />
           <div className="btns">{navigator.share && <button type="button" className="btn main" onClick={() => navigator.share({ title: "Our 2027 goals", url: link }).catch(() => {})}>Send invite</button>}<button type="button" className="btn" onClick={copy}>Copy invite</button></div></>}
       {error && <p className="error" role="alert">{error}</p>}
-      <p className="small">Send it privately. Anyone with the link can see and change your joint goals, but nothing else. To cancel it, delete the token on GitHub.</p>
+      <p className="small">Send it privately. Anyone with the link can see and change your joint goals and shared wish list, but nothing else. To cancel it, delete the token on GitHub.</p>
       <h2>Sharing</h2>
       <p role="status">{s.state === "error" || s.state === "offline" ? s.message : s.state === "synced" && !sharedPending() ? "Up to date." : "Syncing."}</p>
       <div className="btns"><button type="button" className="btn" onClick={() => syncShared(true)}>Sync now</button><button type="button" className="btn" onClick={() => { leaveShared(); go("together"); }}>Stop sharing on this device</button></div>
@@ -117,7 +118,7 @@ function Sharing({ go }) {
   return (
     <>
       <h2>Set up sharing</h2>
-      <p>One of you does this once. Joint goals get a private repository of their own, so your journal, notes and money stay out of it.</p>
+      <p>One of you does this once. What you share gets a private repository of its own, so your journal, notes and money stay out of it.</p>
       <ol className="steps">
         <li><a href="https://github.com/new?name=our-2027-goals&visibility=private" target="_blank" rel="noreferrer">Create a private repository</a> just for this.</li>
         <li><a href="https://github.com/settings/personal-access-tokens/new?name=Our+2027+goals&contents=write&expires_in=365" target="_blank" rel="noreferrer">Create a fine-grained token</a>. Choose “Only select repositories” and pick that one. Set Contents to Read and write.</li>

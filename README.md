@@ -46,7 +46,7 @@ Set `SITE=https://your-address` when building to add preview pictures to shared 
 
 ## Joint goals
 
-- Joint goals sync as one file, `together.json`, to a second private repository. Nothing else is ever sent there.
+- Joint goals and the shared wish list sync as one file, `together.json`, to a second private repository. Nothing else is ever sent there.
 - The token for it must open only that repository. The app checks, and refuses one that opens any other private repository.
 - An invite link contains that token, so treat it like a key. To cancel an invite, or to stop sharing, delete the token on GitHub.
 

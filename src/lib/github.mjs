@@ -2,7 +2,7 @@ import { mergeFile } from "./merge.mjs";
 
 export const MANAGED = /^(tasks\.md|goals\.json|habits\.json|money\.json|gym\.json|renewals\.json|documents\.json|files\.json|reminders\.json|inbox\.json|wishes\.json|bond\/\d{4}-\d{2}\.json|(daily|notes|reviews)\/.+\.md)$/;
 
-/** Joint goals live in a repository of their own. Neither sync can read the other's files. */
+/** Joint goals and the shared wish list live in a repository of their own. Neither sync can read the other's files. */
 export const TOGETHER = /^together\.json$/;
 
 export class SyncError extends Error {
@@ -79,7 +79,7 @@ export async function syncOnce(config, files, { fetchFn = (...a) => fetch(...a),
   for (let attempt = 0; attempt < 6; attempt++) {
     const ref = await api("GET", `/git/ref/heads/${branch}`, { allow: [404, 409] });
     if (ref.status) {
-      await api("PUT", "/contents/README.md", { allow: [409, 422], body: { message: "Start planner", content: btoa(managed === TOGETHER ? "# Our 2027 goals\n\nJoint goals only. Written by the planner app.\n" : "# My 2027 planner\n\nNotes, tasks, goals, habits, money and renewals. Written by the planner app.\n") } });
+      await api("PUT", "/contents/README.md", { allow: [409, 422], body: { message: "Start planner", content: btoa(managed === TOGETHER ? "# Our 2027 goals\n\nJoint goals and a shared wish list. Written by the planner app.\n" : "# My 2027 planner\n\nNotes, tasks, goals, habits, money and renewals. Written by the planner app.\n") } });
       continue;
     }
     const head = ref.object.sha;
@@ -162,7 +162,7 @@ export function applySync(current, snapshot, result) {
 }
 
 /** Private repositories this token can open besides the shared one. An invite carries the token,
- *  so it must open the joint goals and nothing else. */
+ *  so it must open what you share and nothing else. */
 export async function reachesFurther({ token, repo, own }, fetchFn = (...a) => fetch(...a)) {
   const get = (path) => fetchFn(`https://api.github.com${path}`, { cache: "no-store", headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" } });
   try {

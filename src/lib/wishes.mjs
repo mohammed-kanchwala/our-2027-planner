@@ -1,6 +1,10 @@
 /* The wish list: { id, title, added, need?, price?, type?, note?, offers?: [{ id, shop, price, link?, on }], got?: { on, price } } */
 export const NEEDS = [["need", "I need it"], ["want", "I’d like it"]];
+export const OURS = [["need", "We need it"], ["want", "We’d like it"]];
 export const GROUPS = [["need", "Need"], ["want", "Would like"], ["", "Still deciding"]];
+
+/** Your own list and the shared one, as one. An item in both counts once, as shared. */
+export const together = (own, ours = []) => { const ids = new Set(ours.map((w) => w.id)); return [...ours.map((w) => ({ ...w, shared: true })), ...own.filter((w) => !ids.has(w.id))]; };
 
 /** The cheapest price found, or null. The earlier find wins a tie. */
 export const best = (w) => (w.offers ?? []).filter((o) => o.price > 0).reduce((a, o) => (!a || o.price < a.price ? o : a), null);

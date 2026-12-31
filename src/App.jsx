@@ -90,7 +90,7 @@ function Cover({ open, invite, leave }) {
         <h1>2027</h1>
         <div className="label">
           {invite ? (inv ? <>
-            <p>{inv.from ? `${inv.from} wants` : "Someone wants"} to share goals for 2027 with you. You’ll get a planner of your own, and only joint goals are shared.</p>
+            <p>{inv.from ? `${inv.from} wants` : "Someone wants"} to share goals for 2027 with you. You’ll get a planner of your own, and only joint goals and a shared wish list are shared.</p>
             <JoinForm code={invite} onDone={() => open("together")} />
             <p className="small">On an iPhone, add this page to your Home Screen first, then open it there and paste the invite.</p></>
             : <><p>This invite link isn’t complete. Ask for it again, and copy the whole link.</p><button type="button" className="btn main" onClick={leave}>Open the planner</button></>)
@@ -185,7 +185,7 @@ export default function App() {
       </nav>
       {more && <div className="sheet" role="menu" onClick={(e) => e.target === e.currentTarget && setMore(false)}><div>{ORDER.filter((p) => !ICON_TABS.includes(p)).map((p) => <button type="button" role="menuitem" className={`t-${p}`} key={p} onClick={() => go(p)}>{PAGES[p][0]}</button>)}<button type="button" role="menuitem" className="t-style" onClick={() => { setMore(false); setStyles(true); }}>Change style</button></div></div>}
       <div className="foot"><button type="button" className={`status ${s.state}`} onClick={() => (s.state === "off" || s.state === "error" ? go("sync") : syncNow(true))}>
-        {storage.ok ? syncText(s) : "This browser can’t save. Export before you close."}
+        {storage.ok ? (s.state === "off" && getSettings().together ? "Only what you share is synced" : syncText(s)) : "This browser can’t save. Export before you close."}
       </button>
       <button type="button" className="style-btn" onClick={() => setStyles(true)}>Change style</button></div>
       <Picker open={styles} onClose={() => setStyles(false)} />

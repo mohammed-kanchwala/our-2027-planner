@@ -84,7 +84,7 @@ function parsed(path, fn, fallback) {
   cache.set(path, { text, value });
   return value;
 }
-const EMPTY = { goals: { goals: [] }, habits: { habits: [], log: {} }, money: { cards: [], pots: [] }, gym: { days: {} }, renewals: { items: [] }, wishes: { items: [] }, documents: { items: [] }, files: { folders: [], files: [] }, reminders: { devices: [] }, inbox: { items: [] }, together: { people: [], goals: [] } };
+const EMPTY = { goals: { goals: [] }, habits: { habits: [], log: {} }, money: { cards: [], pots: [] }, gym: { days: {} }, renewals: { items: [] }, wishes: { items: [] }, documents: { items: [] }, files: { folders: [], files: [] }, reminders: { devices: [] }, inbox: { items: [] }, together: { people: [], goals: [], wishes: [] } };
 export const tasks = () => parsed("tasks.md", parseTasks, [{ id: "head", line: "# Tasks" }]);
 export const json = (name) => parsed(`${name}.json`, (t) => ({ ...EMPTY[name], ...JSON.parse(t) }), EMPTY[name]);
 export const sections = (path) => parsed(path, parseSections, []);
@@ -182,7 +182,7 @@ export const leaveShared = shared.disconnect;
 const repoName = (r) => r.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\.git$|\/+$/g, "");
 export const connect = ({ repo, token, device }) => own.connect({ repo: repoName(repo), token: token.trim(), device });
 
-/** Refuses a token that opens anything besides the joint goals, because the invite passes it on. */
+/** Refuses a token that opens anything besides what you share, because the invite passes it on. */
 export async function checkToken(repo, token) {
   const more = await reachesFurther({ repo, token, own: settings.repo });
   if (more.length) throw new Error(`This token can also open ${more[0]}${more.length > 1 ? ` and ${more.length - 1} more` : ""}. Make one that only includes ${repo}, so your invite can’t open anything else.`);
@@ -190,7 +190,7 @@ export async function checkToken(repo, token) {
 export async function connectShared({ repo, token }) {
   repo = repoName(repo);
   token = token.trim();
-  if (settings.repo && settings.repo.toLowerCase() === repo.toLowerCase()) throw new Error("That’s the repository with your own planner. Joint goals need a separate one.");
+  if (settings.repo && settings.repo.toLowerCase() === repo.toLowerCase()) throw new Error("That’s the repository with your own planner. What you share needs a separate one.");
   await checkToken(repo, token);
   const s = await shared.connect({ repo, token });
   if (s.state !== "synced") { const m = s.message; shared.disconnect(); throw new Error(m || "That didn’t work. Try again."); }
