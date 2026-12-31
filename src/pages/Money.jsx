@@ -5,6 +5,7 @@ import { addMonths, daysBetween, fmt, isIso } from "../lib/dates.mjs";
 import { TYPES, cashCheck, gbp, latest, minimum, monthCheck, monthTotals, num, paymentsBefore, places, project, slowest } from "../lib/money.mjs";
 import { Icon, Line, slip } from "../bits.jsx";
 import { Purchases, pounds } from "./Purchases.jsx";
+import { FromBond, bondOn, bought } from "../bond.jsx";
 
 const card = (id, fn) => setJson("money", (d) => { const c = d.cards.find((x) => x.id === id); if (c) fn(c); return d; });
 const month = (ym, o = { month: "short", year: "numeric" }) => fmt(`${ym}-01`, o);
@@ -93,7 +94,8 @@ export function MoneyLeft({ today }) {
   return (
     <>
       <h1>Money</h1>
-      <Purchases today={today} />
+      <Purchases today={today} bond={bondOn()} />
+      <FromBond />
       <h2>Cards{cards.length > 1 && <small>{gbp(total)} owed at last count</small>}</h2>
       <ul className="cards">
         {cards.map(row)}
@@ -196,7 +198,7 @@ function Check({ m, s, months }) {
 }
 
 export function MoneyRight() {
-  const m = json("money");
+  const m = { ...json("money"), log: bought() };
   const s = { labels: TYPES, months: {}, ...m.spending };
   const every = Object.keys(s.months).sort();
   const months = every.filter((x) => x < TRACKED);

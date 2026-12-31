@@ -75,7 +75,7 @@ function Row({ e, open, onOpen, today }) {
 }
 
 const SHOWN = 5;
-export function Purchases({ today }) {
+export function Purchases({ today, bond }) {
   const [open, setOpen] = useState(null);
   const [adding, setAdding] = useState(false);
   const [all, setAll] = useState(false);
@@ -86,7 +86,8 @@ export function Purchases({ today }) {
   return (
     <>
       <h2>Small purchases</h2>
-      {adding ? <Form today={today} onDone={() => setAdding(false)} /> : <>
+      {bond && <p className="small">Add new purchases in Bond, so none is counted twice.</p>}
+      {bond ? null : adding ? <Form today={today} onDone={() => setAdding(false)} /> : <>
         {!log.length && <p className="empty">Cash, and anything a bank statement won’t explain. Add it here and it counts in your month.</p>}
         <button type="button" className="text-btn" onClick={() => setAdding(true)}><Icon name="plus" />Add a purchase</button></>}
       {asks.length > 0 && <><h2>What were these?<small>{asks.length} to answer</small></h2><ul className="buys">{asks.map(row)}</ul></>}
