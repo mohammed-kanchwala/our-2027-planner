@@ -18,7 +18,7 @@ No personal data belongs in this repository. Your planner lives on your devices 
 
 | File | Holds |
 |---|---|
-| `tasks.md` | Checklist, one task a line |
+| `tasks.md` | Checklist, one task a line. `note:Tasks/Name` on a task points to the note that holds its steps |
 | `notes/*.md` | One note a file |
 | `files/notes/` | Photos and files attached to notes, up to 10 MB each. Photos are made smaller first |
 | `daily/YYYY-MM-DD.md` | Focus, journal, wins and learnings |

@@ -37,6 +37,7 @@ export function parseTasks(md = "") {
     const t = { id: meta.id ?? stable("t", title), title, done: m[1] !== " " };
     if (due) t.due = due[1];
     for (const k of ["area", "goal", "step", "renew", "every", "on", "eg"]) if (meta[k]) t[k] = meta[k];
+    if (meta.note) { try { t.note = decodeURIComponent(meta.note); } catch { t.note = meta.note; } }
     return t;
   });
 }
@@ -47,6 +48,7 @@ export function buildTasks(items) {
   return items.map((t) => {
     if (!isTask(t)) return t.line;
     const meta = ["id", "area", "goal", "step", "renew", "every", "on", "eg"].filter((k) => t[k]).map((k) => `${k}:${t[k]}`);
+    if (t.note) meta.push(`note:${encodeURIComponent(t.note).replace(/%2F/g, "/")}`); // its steps, in notes/
     return `- [${t.done ? "x" : " "}] ${cleanTitle(t.title)}${t.due ? `  Due ${t.due}` : ""} <!-- ${meta.join(" ")} -->`;
   }).join("\n") + "\n";
 }

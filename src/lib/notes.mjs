@@ -100,3 +100,18 @@ export function inline(s) {
 }
 /** The first words of a note, without its Markdown. */
 export const gist = (text) => { const b = blocks(text.slice(0, 600)).find((x) => ["text", "list", "quote"].includes(x.type)); const flat = (k) => k.map((x) => (typeof x === "string" ? x : x.text ?? flat(x.kids))).join(""); return b ? flat(inline(b.items ? b.items[0].text : b.text)).replace(/\s+/g, " ").trim().slice(0, 70) : ""; };
+
+/** How many of a note's boxes are ticked. */
+export function steps(text) {
+  const all = blocks(text ?? "").flatMap((b) => (b.type === "list" ? b.items : [])).filter((i) => i.check !== null);
+  return { done: all.filter((i) => i.check).length, total: all.length };
+}
+/** Adds a step after the last one, or at the end when there are none yet. */
+export function addStep(text, step) {
+  const boxes = blocks(text).flatMap((b) => (b.type === "list" ? b.items : [])).filter((i) => i.check !== null);
+  const line = `- [ ] ${step}`;
+  if (boxes.length) return text.split("\n").toSpliced(boxes.at(-1).line + 1, 0, line).join("\n");
+  return text.trim() ? `${text.replace(/\s+$/, "")}\n\n${line}\n` : `${line}\n`;
+}
+/** The same steps, ready for the next time a repeating task comes round. */
+export const untick = (text) => blocks(text).flatMap((b) => (b.type === "list" ? b.items : [])).filter((i) => i.check).reduce((t, i) => check(t, i.line, false), text);
