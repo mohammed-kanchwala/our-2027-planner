@@ -2,7 +2,7 @@ import { useState } from "react";
 import { blobFor, json, read, setJson } from "../store.js";
 import { newId } from "../lib/markdown.mjs";
 import { fmt, isoDay } from "../lib/dates.mjs";
-import { GROUPS, asked, cleared, dial, due, gaps, inStage, mail, pictureOf, register, stageOf, step, steps, whole } from "../lib/clients.mjs";
+import { GROUPS, asked, cleared, dial, draftOf, due, gaps, inStage, mail, pictureOf, register, stageOf, step, steps, whole } from "../lib/clients.mjs";
 import { Icon, Line, Tick, Writing, slip } from "../bits.jsx";
 import { Fact, useReveal } from "../facts.jsx";
 import { Picture } from "../attached.jsx";
@@ -21,7 +21,7 @@ function Row({ c, arg, go, today }) {
   return (
     <li><button type="button" className="runs wish" aria-current={c.id === arg ? "true" : undefined} onClick={() => go("clients", c.id)}>
       <span className="pen">{c.title}</span><b className={late ? "late" : ""}>{s === "wait" && c.next ? (late ? (c.chased ? "Time to stop" : "Chase now") : `${c.chased ? "Until" : "Chase"} ${day(c.next)}`) : s === "ring" && c.next ? (c.next <= today ? "Try again" : `Again ${day(c.next)}`) : s === "no" && c.stop ? "Don’t contact" : ""}</b>
-      <small>{[c.what, c.where].filter(Boolean).join(", ")}</small><small>{pictureOf(c) && "Picture ready"}</small>
+      <small>{[c.what, c.where].filter(Boolean).join(", ")}</small><small>{pictureOf(c) ? "Picture ready" : draftOf(c) ? "Email drafted" : ""}</small>
     </button></li>
   );
 }
@@ -79,7 +79,8 @@ function Words({ go }) {
 
 const HEAD = {
   ring: () => ["Ring or visit", "Check the number on TPS and CTPS before you ring. A visit needs no check."],
-  send: () => ["Send the picture", "They said yes, so they’re expecting it."],
+  email: () => ["Email first", "Read it through, then send it from your business address. Three a week at most."],
+  send: (c) => [pictureOf(c) ? "Send the picture" : "Send the email", "They said yes, so they’re expecting it."],
   wait: (c, today) => (c.chased ? (c.next > today ? [`Leave it until ${day(c.next)}`, "You’ve chased once. If nothing comes, stop there."] : ["Time to stop", "You’ve chased once. Leave it there, and ask someone new."]) : c.next > today ? [`Chase on ${day(c.next)}`, "Give them a week, then ask once more."] : ["Chase today", "Ask once more, then leave it."]),
   talk: () => ["Talking", "Agree one page in writing: the job, the price and the date."],
   won: () => ["A client", "Ask for a testimonial when the work is live."],
@@ -116,7 +117,8 @@ function Client({ c, go, today }) {
   const [head, line] = held ? ["Not yet", `${count(d.before.filter((b) => !b.on).length, "thing", "things")} to settle before you contact anyone. They’re at the top of the Clients page.`] : HEAD[s](c, today);
   const pic = pictureOf(c);
   const message = whole(c.message, d.ending);
-  const chase = whole(d.chase, d.ending);
+  const draft = draftOf(c);
+  const chase = whole(c.chase ?? d.chase, d.ending);
   const tel = dial(c.phone);
   const act = (x) => { const was = structuredClone(c); edit(c.id, (y) => step(y, x.id, today, newId())); slip(x.say, () => edit(c.id, (y) => { for (const k of Object.keys(y)) delete y[k]; Object.assign(y, was); })); };
   const bin = () => { setJson("clients", (x) => ({ ...x, items: x.items.filter((y) => y.id !== c.id) })); go("clients"); slip(`${c.title} deleted`, () => { setJson("clients", (x) => { if (!x.items.some((y) => y.id === c.id)) x.items.push(c); return x; }); go("clients", c.id); }); };
@@ -131,8 +133,9 @@ function Client({ c, go, today }) {
       {!held && <>
         {s === "ring" && c.ask && <Script label="What to say" text={c.ask}>{tel && <a className="btn main" href={tel}>Ring {c.phone}</a>}</Script>}
         {s === "ring" && !c.ask && tel && <div className="btns"><a className="btn main" href={tel}>Ring {c.phone}</a></div>}
-        {s === "send" && (c.message ? <Script label={c.subject ? `Subject: ${c.subject}` : "The message"} text={message}>{sending(message, "Message")}{pic && <button type="button" className="btn" onClick={() => take(pic, c.title)}>Get the picture</button>}</Script> : <p>Write the message below first{pic ? "" : ", and draw the picture"}.</p>)}
-        {s === "wait" && !c.chased && c.next <= today && d.chase && <Script label="One more try" text={chase}>{sending(chase, "Message")}</Script>}
+        {(s === "email" || s === "send") && draft && <><p>The words are in your business Gmail, under Drafts.</p><div className="btns"><a className="btn main" href={draft} target="_blank" rel="noreferrer">Open the draft</a></div></>}
+        {(s === "send" || s === "email") && !draft && (c.message ? <Script label={c.subject ? `Subject: ${c.subject}` : "The message"} text={message}>{sending(message, "Message")}{pic && <button type="button" className="btn" onClick={() => take(pic, c.title)}>Get the picture</button>}</Script> : <p>Write the message below first{pic ? "" : ", and draw the picture"}.</p>)}
+        {s === "wait" && !c.chased && c.next <= today && (c.chase ?? d.chase) && <Script label="One more try" text={chase}>{sending(chase, "Message")}</Script>}
         {steps(c).length > 0 && <><h3 className="part next">What happened?</h3><div className="btns happened">{steps(c).map((x) => <button type="button" className="btn" key={x.id} onClick={() => act(x)}>{x.label}</button>)}</div></>}
       </>}
       {c.log?.length > 0 && <><h2>So far</h2><ul className="so-far">{[...c.log].reverse().map((l) => <li key={l.id}><span>{l.text}</span><small>{day(l.on)}</small></li>)}</ul></>}
@@ -161,5 +164,5 @@ export function ClientsToday({ go, today }) {
   const [c, ...more] = due(data(), today);
   if (!c) return null;
   const send = stageOf(c) === "send";
-  return <button type="button" className="sticky" onClick={() => go("clients", c.id)}><strong>{send ? "Send it" : c.chased ? "Let it go" : "Chase"}</strong><span>{c.title}. {send ? "They said yes to a picture." : c.chased ? "No reply after one chase." : "A week has gone by with no reply."}{more.length > 0 && ` ${more.length} more to do.`}</span></button>;
+  return <button type="button" className="sticky" onClick={() => go("clients", c.id)}><strong>{send ? "Send it" : c.chased ? "Let it go" : "Chase"}</strong><span>{c.title}. {send ? "They said yes." : c.chased ? "No reply after one chase." : "A week has gone by with no reply."}{more.length > 0 && ` ${more.length} more to do.`}</span></button>;
 }

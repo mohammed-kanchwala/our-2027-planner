@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { asked, cleared, dial, due, gaps, inStage, mail, pictureOf, register, stageOf, step, steps, whole } from "../src/lib/clients.mjs";
+import { asked, cleared, dial, draftOf, due, gaps, inStage, mail, pictureOf, register, stageOf, step, steps, whole } from "../src/lib/clients.mjs";
 import { mergeFile } from "../src/lib/merge.mjs";
 import { MANAGED } from "../src/lib/github.mjs";
 
@@ -21,6 +21,14 @@ test("someone who said no can’t be put back, someone who went quiet can", () =
   step(a, "stop", D, "1"); step(b, "quiet", D, "1");
   assert.deepEqual([steps(a).length, steps(b).length], [0, 1]);
   step(b, "back", D, "2"); assert.equal(b.stage, "ring");
+});
+test("some start with an email, and a draft only opens in Gmail", () => {
+  const c = { id: "a", first: "email" };
+  assert.equal(stageOf(c), "email"); assert.deepEqual(steps(c).map((s) => s.id), ["sent", "stop"]);
+  step(c, "sent", D, "1"); assert.deepEqual([c.stage, c.next], ["wait", "2027-03-08"]);
+  step(c, "quiet", D, "2"); step(c, "back", D, "3"); assert.equal(stageOf(c), "email");
+  assert.equal(draftOf({ draft: "https://mail.google.com/mail/#drafts" }), "https://mail.google.com/mail/#drafts");
+  for (const l of ["javascript:alert(1)", "https://mail.google.com.example.com/x", "http://mail.google.com/x", undefined]) assert.equal(draftOf({ draft: l }), "");
 });
 test("nothing is due until everything before it is settled", () => {
   const items = [{ id: "a", stage: "wait", next: D }, { id: "b", stage: "send", log: [{}] }, { id: "c", stage: "wait", next: "2027-03-02" }, { id: "d", stage: "nonsense" }];
