@@ -16,6 +16,7 @@ import { GymLeft, GymRight } from "./pages/Gym.jsx";
 import { MoneyLeft, MoneyRight } from "./pages/Money.jsx";
 import { JournalLeft, JournalRight } from "./pages/Journal.jsx";
 import { NotesLeft, NotesRight } from "./pages/Notes.jsx";
+import { ClientsLeft, ClientsRight } from "./pages/Clients.jsx";
 import { RenewalsLeft, RenewalsRight } from "./pages/Renewals.jsx";
 import { WishesLeft, WishesRight } from "./pages/Wishes.jsx";
 import { DocumentsLeft, DocumentsRight } from "./pages/Documents.jsx";
@@ -25,7 +26,7 @@ import { SyncLeft, SyncRight, syncText } from "./pages/Sync.jsx";
 const PAGES = {
   today: ["Today", TodayLeft, TodayRight], tasks: ["Tasks", TasksLeft, TasksRight], goals: ["Goals", GoalsLeft, GoalsRight], together: ["Together", TogetherLeft, TogetherRight],
   habits: ["Habits", HabitsLeft, HabitsRight], gym: ["Gym", GymLeft, GymRight], money: ["Money", MoneyLeft, MoneyRight], journal: ["Journal", JournalLeft, JournalRight],
-  notes: ["Notes", NotesLeft, NotesRight], renewals: ["Renewals", RenewalsLeft, RenewalsRight], documents: ["Documents", DocumentsLeft, DocumentsRight], wishes: ["Wish list", WishesLeft, WishesRight], sync: ["Settings", SyncLeft, SyncRight],
+  notes: ["Notes", NotesLeft, NotesRight], clients: ["Clients", ClientsLeft, ClientsRight], renewals: ["Renewals", RenewalsLeft, RenewalsRight], documents: ["Documents", DocumentsLeft, DocumentsRight], wishes: ["Wish list", WishesLeft, WishesRight], sync: ["Settings", SyncLeft, SyncRight],
 };
 const ORDER = Object.keys(PAGES);
 const parse = () => {

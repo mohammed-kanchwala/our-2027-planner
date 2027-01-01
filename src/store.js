@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { syncOnce, applySync, reachesFurther, MANAGED, TOGETHER } from "./lib/github.mjs";
 import { parseTasks, buildTasks, parseSections, buildSections } from "./lib/markdown.mjs";
 import { buildJson } from "./lib/merge.mjs";
-import { fileUrl, filesWaiting, sendFiles, unsent } from "./files.js";
+import { fileBlob, fileUrl, filesWaiting, sendFiles, unsent } from "./files.js";
 
 // Every change is saved on this device first. GitHub is a second copy, brought together by syncOnce().
 let files = {};
@@ -84,7 +84,7 @@ function parsed(path, fn, fallback) {
   cache.set(path, { text, value });
   return value;
 }
-const EMPTY = { goals: { goals: [] }, habits: { habits: [], log: {} }, money: { cards: [], pots: [] }, gym: { days: {} }, renewals: { items: [] }, wishes: { items: [] }, documents: { items: [] }, files: { folders: [], files: [] }, reminders: { devices: [] }, inbox: { items: [] }, drive: {}, together: { people: [], goals: [], wishes: [] } };
+const EMPTY = { goals: { goals: [] }, habits: { habits: [], log: {} }, money: { cards: [], pots: [] }, gym: { days: {} }, renewals: { items: [] }, wishes: { items: [] }, clients: { items: [] }, documents: { items: [] }, files: { folders: [], files: [] }, reminders: { devices: [] }, inbox: { items: [] }, drive: {}, together: { people: [], goals: [], wishes: [] } };
 export const tasks = () => parsed("tasks.md", parseTasks, [{ id: "head", line: "# Tasks" }]);
 export const json = (name) => parsed(`${name}.json`, (t) => ({ ...EMPTY[name], ...JSON.parse(t) }), EMPTY[name]);
 export const sections = (path) => parsed(path, parseSections, []);
@@ -173,6 +173,7 @@ export const syncNow = own.now;
 /** Call after adding or removing a file: shows it as waiting, then sends it. */
 export const filesChanged = (ms = 500) => { emit(); own.later(ms); };
 export const urlFor = (path) => fileUrl(path, settings);
+export const blobFor = (path) => fileBlob(path, settings);
 export const disconnect = own.disconnect;
 export const getShared = shared.get;
 export const sharedPending = shared.pending;

@@ -13,6 +13,7 @@ import { LeftToSpend } from "../bond.jsx";
 import { gymHabit } from "../lib/gym.mjs";
 import { GymToday } from "./Gym.jsx";
 import { weighHabit } from "../lib/weight.mjs";
+import { ClientsToday } from "./Clients.jsx";
 import { WeighToday } from "../weight.jsx";
 
 export const DAILY = ["Focus", "Journal", "Wins", "Learnings"];
@@ -103,6 +104,7 @@ export function TodayLeft({ arg, go, today }) {
       <ul className="list">{mine.map((t) => <Task key={t.id} t={t} today={today} plain />)}</ul>
       <NewTask due={day} placeholder={mine.length ? "Add a task" : "Nothing yet. Add a task"} />
       {day === today && <Inbox />}
+      {day === today && <ClientsToday go={go} today={today} />}
       <Pressing go={go} today={today} />
       <Deadline go={go} today={today} />
     </>
